@@ -316,7 +316,10 @@ launch kept the record alive, so every launch hid its final, full-width layout
 for the whole 3 s. An iOS that keeps the page at 466 px now costs one launch
 hidden for up to 3 s, to drop a stale record. No other screen matches the query.
 Without a record, a launch on the Duo cover (`screen.width` 466) stays hidden
-until `islandSideScript` has marked `data-side-bar`, for up to 600 ms. A
+until `islandSideScript` has marked `data-side-bar` and `innerWidth` has reached
+the full 466 px, for up to 600 ms. Launch logs from 27.3 show the inset and the
+466 px layout arriving together, 13 to 53 ms before the visual viewport (and
+`innerWidth`) grows from 382 px, so the mark alone can reveal the page early. A
 production recording of 6.14.2 on iOS 27.3 showed about 60 ms of the page at 466
 pt with no strip layout (month title centered on the whole screen, Month actions
 under the camera) before it moved beside the strip: the first narrow reading had

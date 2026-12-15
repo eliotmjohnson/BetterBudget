@@ -26,8 +26,10 @@
  * every launch's final, full-width layout for the whole 3 s. Without a record,
  * a launch on the Duo cover (a 466 px screen) therefore trusts neither that
  * narrow page nor a bare inset: it stays hidden until `islandSideScript` has
- * marked `data-side-bar`, for up to 600 ms, so the page is never drawn under
- * the strip and then moved beside it.
+ * marked `data-side-bar` and `innerWidth` has reached the full 466 px, for up
+ * to 600 ms, so the page is never drawn under the strip and then moved beside
+ * it. iOS reports the inset and lays the page out at 466 px about 40 ms before
+ * the visual viewport, and with it `innerWidth`, grows from 382 px.
  */
 export const safeAreaLaunchScript = `(() => {
     if (navigator.standalone !== true || !matchMedia('(orientation: portrait)').matches) return;
@@ -59,7 +61,7 @@ export const safeAreaLaunchScript = `(() => {
     const cover = screen.width === 466;
     const settled = (state) => {
         if (awaitFence) return state.fenced;
-        if (cover) return root.hasAttribute('data-side-bar');
+        if (cover) return root.hasAttribute('data-side-bar') && !state.fenced;
         return state.top > 0 || state.side > 0;
     };
     const complete = (state) => settled(state) && !(state.side > 0 && !state.fenced && !awaitFence);
