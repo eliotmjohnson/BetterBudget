@@ -72,6 +72,9 @@ html[data-safe-area-pending] ::after {
     }
 }
 @media (display-mode: standalone) and (orientation: portrait) and (width: 466px) {
+    :root {
+        --side-bar-launch: var(--side-bar-cover, 0px);
+    }
     html:not([data-side-bar], [data-launched]) body {
         visibility: hidden;
     }

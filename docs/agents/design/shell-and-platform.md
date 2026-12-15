@@ -328,16 +328,26 @@ frame for the first 800 ms on that screen, because the inset can arrive without
 a `resize`. The first launch on an iOS that keeps the page at 382 pt (27.2)
 waits the full 600 ms and writes the record; later ones do not.
 
-Production still snapped on 6.14.4: a recording showed three frames at 466 pt
-without the strip, the first painted before the rest of the HTML had arrived, so
-the script had not held the page. Why is unconfirmed; a wrong early
-`screen.width` would do it, since every script hold keys on it. So the frame
-itself is now matched in CSS, with no script measurement: `tokens.css` hides
-`body` and pauses animations in any installed-app portrait frame 466 px wide
-whose `html` has neither `data-side-bar` nor `data-launched`, which
-`islandSideScript` sets a second after the page starts as the cap. That script
-also re-reads the insets for its first 800 ms on every screen, without checking
-`screen.width`. No other iPhone is 466 px wide.
+Hiding alone does not hold: every hold has a time cap, and production still
+snapped on 6.14.5. The cause on the phone is unconfirmed (iOS loading the app
+before it is on screen would use the caps up), but forcing the caps to expire in
+the Simulator reproduced the recorded frame on every launch. So the first layout
+is now the final one. `islandSideScript` saves the cover's right inset as
+`betterBudgetCoverInset` (installed app, 466 px wide) and on later launches sets
+`--side-bar-cover` to it and marks `data-side-bar` at once while the page is 466
+or 382 px wide. `tokens.css` turns that into `--side-bar-launch` only in a frame
+466 px wide, and `--side-bar-inset` is the larger of it and the real inset, so
+the 382 px frames reserve nothing twice. The first launch after this has nothing
+saved. A touch while iOS reports no inset drops the saved value, so an iOS that
+stops reporting the strip gets the plain layout back; it is not dropped on a
+timer, because a page loaded early can wait long without an inset.
+
+`tokens.css` still hides `body` and pauses animations in any installed-app
+portrait frame 466 px wide whose `html` has neither `data-side-bar` nor
+`data-launched`, which `islandSideScript` sets a second after the page starts as
+the cap. That script also re-reads the insets for its first 800 ms on every
+screen. No other iPhone is 466 px wide. The first visible frame leaves the
+category list blank, because it uses `content-visibility: auto`.
 
 `html` carries `suppressHydrationWarning` because the script writes its inline
 style before hydration.

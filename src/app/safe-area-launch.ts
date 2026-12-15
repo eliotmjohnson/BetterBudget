@@ -183,12 +183,24 @@ export const viewportFloorScript = `(() => {
  * `data-launched` is set a second after the page starts, `tokens.css` hides any
  * installed-app frame laid out 466 px wide without the side-bar mark, which is
  * the Duo cover before its strip layout applies.
+ * The installed app also saves the cover's inset, and a later launch there has
+ * the mark and `--side-bar-cover` from the start, so its first layout already
+ * leaves room for the strip however late iOS reports the inset. A touch while
+ * iOS reports no inset drops the saved value.
  */
 export const islandSideScript = `(() => {
     const root = document.documentElement;
     const probe = document.createElement('div');
 
     probe.style.cssText = 'position:fixed;top:0;width:env(safe-area-inset-right);height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+    const coverKey = 'betterBudgetCoverInset';
+    const cover = matchMedia('(orientation: portrait) and (width: 466px)');
+    const narrowCover = matchMedia('(orientation: portrait) and (width: 382px)');
+    let saved = 0;
+
+    if (navigator.standalone === true) {
+        try { saved = Number(localStorage.getItem(coverKey)) || 0; } catch {}
+    }
     const mark = () => {
         const angle = screen.orientation ? screen.orientation.angle : Number(window.orientation) || 0;
 
@@ -197,8 +209,17 @@ export const islandSideScript = `(() => {
 
         probe.remove();
 
+        const inset = innerWidth < 760 && box.width >= 44 && box.width > box.height;
+
+        if (inset && cover.matches && box.width !== saved) {
+            saved = box.width;
+            try { localStorage.setItem(coverKey, String(saved)); } catch {}
+        }
+        if (saved > 0) root.style.setProperty('--side-bar-cover', saved + 'px');
+        else root.style.removeProperty('--side-bar-cover');
+
         root.setAttribute('data-island', angle === 90 ? 'left' : angle === 270 || angle === -90 ? 'right' : 'top');
-        if (innerWidth < 760 && box.width >= 44 && box.width > box.height) root.setAttribute('data-side-bar', 'right');
+        if (inset || (saved > 0 && (cover.matches || narrowCover.matches))) root.setAttribute('data-side-bar', 'right');
         else root.removeAttribute('data-side-bar');
     };
 
@@ -221,4 +242,15 @@ export const islandSideScript = `(() => {
     if (window.visualViewport) window.visualViewport.addEventListener('resize', remark);
     if (screen.orientation) screen.orientation.addEventListener('change', remark);
     else window.addEventListener('orientationchange', remark);
+    window.addEventListener('pointerdown', () => {
+        if (!saved) return;
+        root.append(probe);
+        const reported = probe.getBoundingClientRect().width;
+
+        probe.remove();
+        if (reported >= 44 || !(cover.matches || narrowCover.matches)) return;
+        saved = 0;
+        try { localStorage.removeItem(coverKey); } catch {}
+        mark();
+    }, { capture: true, passive: true });
 })();`;
