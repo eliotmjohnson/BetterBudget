@@ -635,6 +635,16 @@ docker compose --profile full down
 
 Do not add `--volumes` unless you intend to permanently delete the local Compose database.
 
+The `app` service never seeds. To load the deterministic development data into
+the Compose database, run the seed from the host with the development migrator
+switched off, since the container's prestart already migrated it:
+
+```bash
+MIGRATIONS_PRESTART=true DATABASE_KIND=postgres DATABASE_SSL=disable \
+DATABASE_URL=postgres://better_budget:better_budget@localhost:5432/better_budget \
+npm run db:seed
+```
+
 ### Schema changes and migrations
 
 The Drizzle schema is defined in `src/db/schema.ts`; generated SQL migrations are committed under `drizzle/`.

@@ -17,9 +17,13 @@
  * reports the inset at full width before it narrows the page. While a record
  * exists, `data-fence-launch` on `html` for the first 3 s lets `tokens.css`
  * hide the page in any frame it is laid out at the Duo cover's full 466 px, so
- * the full-width frame never shows whatever order iOS reports things in; a
- * resize to the narrower page at any time writes the record, and a launch that
- * ends still at 466 px without narrowing drops it.
+ * the full-width frame never shows whatever order iOS reports things in. A
+ * page still narrower a second after the script finishes or after a resize
+ * writes the record, and one at 466 px then drops it; a narrower page seen
+ * only briefly never writes it, because iOS
+ * 27.3 lays the page out 84 px narrower for its first frames, then at the full
+ * 466 px with the strip as an inset, and recording that brief narrow page hid
+ * every launch's final, full-width layout for the whole 3 s.
  */
 export const safeAreaLaunchScript = `(() => {
     if (navigator.standalone !== true || !matchMedia('(orientation: portrait)').matches) return;
@@ -44,26 +48,28 @@ export const safeAreaLaunchScript = `(() => {
         setTimeout(() => root.removeAttribute('data-fence-launch'), 3000);
     }
     addEventListener('resize', () => {
-        if (read().fenced) store(fenceKey, screen.width);
+        setTimeout(() => {
+            if (read().fenced) store(fenceKey, screen.width);
+        }, 1000);
     });
     const settled = (state) => awaitFence ? state.fenced : state.top > 0 || state.side > 0;
     const complete = (state) => settled(state) && !(state.side > 0 && !state.fenced && !awaitFence);
-    let fencedSeen = false;
     const finish = (state) => {
         probe.remove();
         root.removeAttribute('data-safe-area-pending');
         root.style.removeProperty('--safe-area-top-launch');
         if (state.top > 0) store(key, state.top);
         else if (state.side > 0) store(sideKey, 1);
-        if (fencedSeen) store(fenceKey, screen.width);
-        else if (awaitFence || fullCover.matches) { try { localStorage.removeItem(fenceKey); } catch {} }
+        setTimeout(() => {
+            if (read().fenced) store(fenceKey, screen.width);
+            else if (fullCover.matches) { try { localStorage.removeItem(fenceKey); } catch {} }
+        }, 1000);
     };
 
     probe.style.cssText = 'position:fixed;top:0;width:max(env(safe-area-inset-left),env(safe-area-inset-right));height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
     root.append(probe);
     const initial = read();
 
-    fencedSeen = initial.fenced;
     if (complete(initial)) return finish(initial);
     let shown = settled(initial);
 
@@ -80,7 +86,6 @@ export const safeAreaLaunchScript = `(() => {
         const state = read();
         const elapsed = performance.now() - startedAt;
 
-        fencedSeen = fencedSeen || state.fenced;
         if (!shown && (settled(state) || elapsed >= hold)) {
             shown = true;
             root.removeAttribute('data-safe-area-pending');

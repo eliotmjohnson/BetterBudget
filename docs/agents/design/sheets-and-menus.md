@@ -16,14 +16,27 @@ sheet's own exit curve (`exitMotion` returns it). Mounting a sheet can cost
 several frames, which would consume most of a 0.6 s expo-out fade before its
 first paint and make the dim pop in, so the overlay's fade-in stays paused until
 `data-entered` is set two animation frames after opening, the same deferral the
-navigation-detail entrance uses. The sheet overlay reaches a full
-`--viewport-height` past the top and bottom edges of the screen, because iOS
-shifts fixed layers down for a frame or two as a sheet field takes focus and a
-flat-edged dim left an undimmed band across the status bar. Taps outside the
-screen never reach the overlay, so outside-tap dismissal is unchanged.
-Line-item, income-source, and organizer details dim the page behind them with
-the same overlay at every width: on phones it darkens the parallaxed Budget
-layer during the push, holds its fade until
+navigation-detail entrance uses. The sheet's own `sheet-in` slide starts on
+mount. On the folded iPhone Duo, `keepDrawingDuringEntrance` in
+`src/components/ui/sheet-entrance.ts` does two things, both found by logging
+frame timings from the device to the development server. It rewinds the slide to
+its start on its first animation frame: focusing a field as a sheet opens, as
+Add transaction does for its amount, resolves the sheet's style and starts its
+clock before the rest of the opening's work, so its first drawn frame was
+already 60 to 70 % of the way up, which read as a jerk; nothing of the sheet is
+drawn before that frame, so the rewind is never seen. It then requests a frame
+on every frame until the slide ends: iOS runs the slide without the page and
+drew contents that started below the screen, such as Add split's or Restore's
+long item list, only at the page's next update, often as the sheet landed, so it
+slid up blank, in production builds too. Holding the slide for `data-entered`
+instead (paused below the screen or drawn in place at `opacity: 0.001`) left the
+contents blank. The sheet overlay reaches a full `--viewport-height` past the
+top and bottom edges of the screen, because iOS shifts fixed layers down for a
+frame or two as a sheet field takes focus and a flat-edged dim left an undimmed
+band across the status bar. Taps outside the screen never reach the overlay, so
+outside-tap dismissal is unchanged. Line-item, income-source, and organizer
+details dim the page behind them with the same overlay at every width: on phones
+it darkens the parallaxed Budget layer during the push, holds its fade until
 `data-navigation-detail-state='open'`, and follows the left-edge swipe in
 `edge-drag.ts`, 0.6 s `cubic-bezier(0.29, 1, 0.29, 1)` entrance, 0.45 s
 `cubic-bezier(0.4, 1, 0.4, 1)` exit, and mobile downward drag-to-dismiss with

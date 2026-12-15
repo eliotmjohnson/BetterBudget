@@ -114,10 +114,10 @@ moved, renamed, or takes on a new responsibility.
   state that `budget-structure-sheets.tsx` renders, and
   `budget-balance-strip.tsx` the mobile Left-to-budget strip that docks under
   the header once the card's amount scrolls away and, once the toolbar toggle
-  scrolls away too, a P/R Planned/Available switch, `budget-strip-gauge.tsx` its
-  stand-in in the folded iPhone Duo's side strip, and `carryover-coin.tsx` draws
-  the logo's dollar coin (paths exported from `src/components/brand-mark.tsx`)
-  that caps the progress bar of an item whose carryover is on.
+  scrolls away too, a P/R Planned/Available switch (the folded iPhone Duo keeps
+  it too), and `carryover-coin.tsx` draws the logo's dollar coin (paths exported
+  from `src/components/brand-mark.tsx`) that caps the progress bar of an item
+  whose carryover is on.
 - `src/components/budget/move-money-sheet.tsx` — the Move money sheet the Budget
   row's swipe Move action opens: a planned-amount move (`movePlannedAmount`, in
   `budget-mutations/plans.ts`) or a paired expense/income transfer
@@ -253,6 +253,10 @@ moved, renamed, or takes on a new responsibility.
   tells still focus how much further a growing sheet will rise and how tall its
   body will settle, so a field is revealed alongside the keyboard and lent
   scroll room glides back to the right end.
+  `src/components/ui/sheet-strip-reach.ts` marks a sheet whose top reaches the
+  folded iPhone Duo's strip status area, so its contents keep clear of the
+  strip, and `sheet-entrance.ts` starts a sheet's slide from its beginning and
+  keeps the page drawing through it there.
   `docs/agents/design/sheets-and-menus.md` holds both contracts.
 - `src/components/ui/hold-menu/` — the iOS-style touch-and-hold context menu.
   `index.tsx` is the `useHoldMenu` hook (open state, trigger props, held-finger
@@ -268,9 +272,7 @@ moved, renamed, or takes on a new responsibility.
   `providers.tsx`, owns the button selector list), and `geometry.ts` holds the
   superellipse corner, capsule-end, and sliver-clip math. The global
   `corner-shape` rule and its circle/pill opt-out list live in
-  `src/app/styles/tokens.css`. `src/components/ui/glass-rim.tsx` is the glass
-  capsule's rim stroked along that outline, shared by the tab bar and the folded
-  iPhone Duo's strip gauge.
+  `src/app/styles/tokens.css`.
 - `src/components/ui/sortable-list/` — `index.tsx` holds long-press activation,
   keyboard reordering, and the hook surface; `drag.ts` the pointer drag, list
   reflow, and edge auto-scroll; `preview.ts` the lifted drag copy.

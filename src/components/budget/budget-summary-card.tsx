@@ -1,11 +1,6 @@
 'use client';
 
-import {
-    useLayoutEffect,
-    useRef,
-    type CSSProperties,
-    type RefObject
-} from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { MonthSnapshot } from '@/domain/types';
 import {
     fitAmountStyle,
@@ -47,13 +42,7 @@ export function summaryArcProgress(snapshot: MonthSnapshot) {
     };
 }
 
-export function BudgetSummaryCard({
-    snapshot,
-    balanceRef
-}: {
-    snapshot: MonthSnapshot;
-    balanceRef?: RefObject<HTMLElement | null>;
-}) {
+export function BudgetSummaryCard({ snapshot }: { snapshot: MonthSnapshot }) {
     const summaryArcProgressRef = useRef<SVGPathElement>(null);
     const [cornersRef] = useContinuousCorners<HTMLDivElement>();
     const {
@@ -150,7 +139,6 @@ export function BudgetSummaryCard({
                 <div className='summary-focus'>
                     <span className='summary-label'>{budgetBalanceLabel}</span>
                     <strong
-                        ref={balanceRef}
                         className={`summary-amount${isOverBudget ? ' budget-balance-over' : ''}`}
                         data-budget-balance-anchor
                     >

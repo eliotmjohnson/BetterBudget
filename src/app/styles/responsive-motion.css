@@ -1065,20 +1065,51 @@
             var(--side-bar-nudge)
     );
     --side-bar-status-height: 152px;
-    --bottom-nav-tab-height: 56px;
-    --side-bar-plus-bottom: calc(
-        var(--bottom-nav-offset) + 4 * var(--bottom-nav-tab-height) + 2 *
-            var(--bottom-nav-padding) + 12px
+    --side-bar-island-clearance: 80px;
+    --side-bar-top: calc(
+        var(--side-bar-status-height) + var(--side-bar-island-clearance)
     );
+    --bottom-nav-bar-height: 48px;
+    --bottom-nav-tab-height: 50px;
+    --bottom-nav-padding: 6px;
+    --side-bar-gap: 8px;
+    --side-bar-nav-top: calc(
+        var(--bottom-nav-offset) + 4 * var(--bottom-nav-tab-height) + 2 *
+            var(--bottom-nav-padding)
+    );
+    --side-bar-buddy: 64px;
+    --side-bar-buddy-bottom: calc(var(--side-bar-nav-top) + 4px);
+    --side-bar-plus-bottom: calc(var(--side-bar-nav-top) + var(--side-bar-gap));
     --side-bar-button: 48px;
     --side-bar-button-right: calc(
         var(--side-bar-axis) +
             (var(--bottom-nav-bar-height) - var(--side-bar-button)) / 2
     );
     --side-bar-accessory-bottom: calc(
-        var(--side-bar-plus-bottom) + var(--side-bar-button) + 12px
+        var(--side-bar-plus-bottom) + var(--side-bar-button) +
+            var(--side-bar-gap)
     );
     --bottom-nav-height: var(--bottom-nav-offset);
+    --side-bar-slot-ease: 480ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root[data-side-bar='right'] .screen {
+    transition: padding-bottom var(--side-bar-slot-ease);
+}
+:root[data-side-bar='right']
+    .app-frame:not(:has(.assistant-launcher[data-side='left']))
+    .screen {
+    padding-bottom: calc(var(--bottom-nav-height) + 28px);
+}
+:root[data-side-bar='right']:has(.assistant-launcher[data-side='right'])
+    :is(.floating-add-button, .side-strip-button) {
+    --side-bar-plus-bottom: calc(
+        var(--side-bar-buddy-bottom) + var(--side-bar-buddy) +
+            var(--side-bar-gap)
+    );
+    --side-bar-accessory-bottom: calc(
+        var(--side-bar-plus-bottom) + var(--side-bar-button) +
+            var(--side-bar-gap)
+    );
 }
 :root[data-side-bar='right'] .app-main {
     padding-right: var(--side-bar-inset);
@@ -1091,7 +1122,7 @@
 }
 :root[data-side-bar='right'] .navigation-detail-floating-action {
     right: var(--side-bar-button-right);
-    bottom: calc(var(--bottom-nav-offset) + 12px);
+    bottom: calc(var(--bottom-nav-offset) + var(--side-bar-gap));
 }
 :root[data-side-bar='right'] .navigation-detail-back {
     visibility: hidden;
@@ -1099,7 +1130,7 @@
 :root[data-side-bar='right'] .navigation-detail-strip-back {
     position: absolute;
     z-index: 4;
-    top: calc(var(--side-bar-status-height) + 22px);
+    top: calc(var(--side-bar-top) + 22px);
     right: var(--side-bar-button-right);
     width: var(--side-bar-button);
     height: var(--side-bar-button);
@@ -1123,7 +1154,8 @@
     z-index: 2;
     right: var(--side-bar-button-right);
     bottom: calc(
-        var(--bottom-nav-offset) + 12px + var(--side-bar-button) + 12px
+        var(--bottom-nav-offset) + var(--side-bar-button) + 2 *
+            var(--side-bar-gap)
     );
 }
 :root[data-side-bar='right'] .navigation-detail-strip-action .icon-button {
@@ -1135,13 +1167,23 @@
     .navigation-detail-body {
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
+@property --side-bar-top {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
 :root[data-side-bar='right'] .sheet-content {
-    right: var(--side-bar-inset);
+    right: 0;
     width: auto;
     max-width: none;
 }
+:root[data-side-bar='right']
+    .sheet-content[data-reaches-strip-status]
+    > :is(.sheet-drag-region, .sheet-body, .sheet-footer) {
+    margin-right: var(--side-bar-inset);
+}
 :root[data-side-bar='right'] .sheet-content[data-variant='capped-mobile'] {
-    max-height: calc(var(--viewport-height) - 24px);
+    max-height: var(--viewport-height);
 }
 :root[data-side-bar='right'] .calculator-bar {
     padding-right: 6px;
@@ -1152,21 +1194,15 @@
 :root[data-side-bar='right'] .sync-indicator {
     left: calc((100% - var(--side-bar-inset)) / 2);
 }
-:root[data-side-bar='right'] .budget-balance-dock {
-    display: none;
-}
-:root[data-side-bar='right'] .app-content:has(.budget-balance-dock) {
-    scroll-padding-top: var(--pull-band-height);
-}
 :root[data-side-bar='right'] .floating-add-button {
+    transition:
+        bottom var(--side-bar-slot-ease),
+        transform 160ms ease,
+        background 160ms ease;
     right: var(--side-bar-button-right);
     bottom: var(--side-bar-plus-bottom);
     width: var(--side-bar-button);
     height: var(--side-bar-button);
-}
-:root[data-side-bar='right']:has(.side-strip-button[data-shape='tall'])
-    .floating-add-button {
-    bottom: calc(var(--side-bar-plus-bottom) + 88px + 12px);
 }
 :root[data-side-bar='right'] .navigation-detail-add-transaction {
     width: var(--side-bar-button);
@@ -1191,23 +1227,9 @@
     border-radius: 50%;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 160ms ease;
-}
-:root[data-side-bar='right'] .side-strip-button[data-shape='tall'] {
-    --bottom-nav-shadow:
-        0 0 0 0.5px rgb(28 39 58 / 10%), 0 10px 32px rgb(28 39 58 / 16%),
-        0 2px 8px rgb(28 39 58 / 8%);
-    isolation: isolate;
-    border: 0;
-    background: transparent;
-    color: var(--blue);
-    right: var(--side-bar-axis);
-    bottom: var(--side-bar-plus-bottom);
-    width: var(--bottom-nav-bar-height);
-    height: 88px;
-    align-content: center;
-    gap: 5px;
-    border-radius: 999px;
+    transition:
+        bottom var(--side-bar-slot-ease),
+        transform 160ms ease;
 }
 :root[data-side-bar='right'] .side-strip-button[data-visible='true'] {
     animation: floating-add-button-enter 720ms var(--floating-add-spring) both;
@@ -1239,67 +1261,21 @@
     outline: 3px solid rgb(23 105 224 / 28%);
     outline-offset: 3px;
 }
-.budget-strip-gauge-arc {
-    width: 36px;
-    height: 19px;
-    overflow: visible;
-}
-.budget-strip-gauge-amount {
-    max-width: 54px;
-    overflow: hidden;
-    color: var(--blue);
-    font-size: 11px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    text-overflow: clip;
-    white-space: nowrap;
-}
-.budget-strip-gauge-amount[data-state='negative'] {
-    color: #e3474d;
-}
-.budget-strip-gauge-view {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: #8b929c;
-    font-size: 10px;
-    font-weight: 760;
-    line-height: 1;
-}
-.budget-strip-gauge-view > span {
-    transition: color 0.45s cubic-bezier(0.4, 1, 0.4, 1);
-}
-.budget-strip-gauge-dot {
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: #c3c8d0;
-}
-.budget-strip-gauge-view[data-view='planned'] .planned {
-    color: var(--blue);
-}
-.budget-strip-gauge-view[data-view='available'] .available {
-    color: #199d67;
-}
 :root[data-side-bar='right'] .assistant-launcher[data-side='right'] {
     --assistant-launcher-top: calc(
-        (
-                var(--side-bar-status-height) + var(--viewport-height) -
-                    var(--side-bar-accessory-bottom) - 88px -
-                    var(--assistant-launcher-size)
-            ) /
-            2
+        var(--viewport-height) - var(--side-bar-buddy-bottom) -
+            var(--side-bar-buddy)
     );
-    right: calc(var(--side-bar-axis) - 1px);
+    right: calc(
+        var(--side-bar-axis) +
+            (var(--bottom-nav-bar-height) - var(--side-bar-buddy)) / 2
+    );
 }
 :root[data-side-bar='right']
     :is(
         .floating-add-button,
         .navigation-detail-add-transaction,
-        .side-strip-button:not([data-shape='tall']),
+        .side-strip-button,
         .navigation-detail-strip-action .icon-button,
         .navigation-detail-strip-back
     ) {
@@ -1312,7 +1288,6 @@
     box-shadow:
         inset 0 1px 1px rgb(255 255 255 / 85%),
         inset 0 -1px 1px rgb(255 255 255 / 30%),
-        0 0 0 0.5px rgb(28 39 58 / 10%),
         0 10px 32px rgb(28 39 58 / 16%),
         0 2px 8px rgb(28 39 58 / 8%);
     color: var(--blue);
@@ -1326,18 +1301,10 @@
     :is(
         .floating-add-button,
         .navigation-detail-add-transaction,
-        .side-strip-button:not([data-shape='tall']),
+        .side-strip-button,
         .navigation-detail-strip-action .icon-button,
         .navigation-detail-strip-back
-    )::before,
-:root[data-side-bar='right']
-    :is(
-        .floating-add-button,
-        .navigation-detail-add-transaction,
-        .side-strip-button:not([data-shape='tall']),
-        .navigation-detail-strip-action .icon-button,
-        .navigation-detail-strip-back
-    )::after {
+    )::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -1349,7 +1316,7 @@
     :is(
         .floating-add-button,
         .navigation-detail-add-transaction,
-        .side-strip-button:not([data-shape='tall']),
+        .side-strip-button,
         .navigation-detail-strip-action .icon-button,
         .navigation-detail-strip-back
     )::before {
@@ -1369,27 +1336,7 @@
     :is(
         .floating-add-button,
         .navigation-detail-add-transaction,
-        .side-strip-button:not([data-shape='tall']),
-        .navigation-detail-strip-action .icon-button,
-        .navigation-detail-strip-back
-    )::after {
-    padding: 1px;
-    background: linear-gradient(
-        135deg,
-        rgb(255 255 255 / 95%) 0%,
-        rgb(255 255 255 / 22%) 38%,
-        rgb(255 255 255 / 8%) 62%,
-        rgb(255 255 255 / 70%) 100%
-    );
-    mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
-}
-:root[data-side-bar='right']
-    :is(
-        .floating-add-button,
-        .navigation-detail-add-transaction,
-        .side-strip-button:not([data-shape='tall']),
+        .side-strip-button,
         .navigation-detail-strip-action .icon-button,
         .navigation-detail-strip-back
     ):active {
@@ -1402,7 +1349,7 @@
         :is(
             .floating-add-button,
             .navigation-detail-add-transaction,
-            .side-strip-button:not([data-shape='tall']),
+            .side-strip-button,
             .navigation-detail-strip-action .icon-button,
             .navigation-detail-strip-back
         ) {
@@ -1422,11 +1369,31 @@
     grid-template-rows: repeat(4, 1fr);
 }
 :root[data-side-bar='right'] .bottom-nav-lens {
-    right: var(--bottom-nav-padding);
+    --side-bar-lens-overhang: 4px;
+    top: calc(var(--bottom-nav-padding) - var(--side-bar-lens-overhang));
+    right: 2px;
+    left: 2px;
     bottom: auto;
     width: auto;
-    height: var(--bottom-nav-tab-height);
-    transform: translate3d(0, calc(var(--bottom-nav-index, 0) * 100%), 0);
+    height: calc(
+        var(--bottom-nav-tab-height) + 2 * var(--side-bar-lens-overhang)
+    );
+    transform: translate3d(
+        0,
+        calc(var(--bottom-nav-index, 0) * var(--bottom-nav-tab-height)),
+        0
+    );
+}
+:root[data-side-bar='right'] .bottom-nav-lens-glass {
+    background: linear-gradient(
+        180deg,
+        rgb(120 120 140 / 22%) 0%,
+        rgb(120 120 140 / 19%) 30%
+    );
+    box-shadow: none;
+}
+:root[data-side-bar='right'] .bottom-nav-lens-glass .continuous-stroke {
+    display: none;
 }
 :root[data-side-bar='right'] .bottom-nav-lens-glass[data-moving='true'] {
     animation-name: bottom-nav-lens-stretch-vertical;
