@@ -315,8 +315,17 @@ right inset from about 100 ms on, and recording that brief narrow page on every
 launch kept the record alive, so every launch hid its final, full-width layout
 for the whole 3 s. An iOS that keeps the page at 466 px now costs one launch
 hidden for up to 3 s, to drop a stale record. No other screen matches the query.
-`html` carries `suppressHydrationWarning` because the script writes its inline
-style before hydration.
+Without a record, a launch on the Duo cover (`screen.width` 466) stays hidden
+until `islandSideScript` has marked `data-side-bar`, for up to 600 ms. A
+production recording of 6.14.2 on iOS 27.3 showed about 60 ms of the page at 466
+pt with no strip layout (month title centered on the whole screen, Month actions
+under the camera) before it moved beside the strip: the first narrow reading had
+counted as settled and revealed it. `islandSideScript` re-reads the insets every
+frame for the first 800 ms on that screen, because the inset can arrive without
+a `resize`. The first launch on an iOS that keeps the page at 382 pt (27.2)
+waits the full 600 ms and writes the record; later ones do not. `html` carries
+`suppressHydrationWarning` because the script writes its inline style before
+hydration.
 
 ## Touch guards, scroll surface, and month slide
 

@@ -23,7 +23,11 @@
  * only briefly never writes it, because iOS
  * 27.3 lays the page out 84 px narrower for its first frames, then at the full
  * 466 px with the strip as an inset, and recording that brief narrow page hid
- * every launch's final, full-width layout for the whole 3 s.
+ * every launch's final, full-width layout for the whole 3 s. Without a record,
+ * a launch on the Duo cover (a 466 px screen) therefore trusts neither that
+ * narrow page nor a bare inset: it stays hidden until `islandSideScript` has
+ * marked `data-side-bar`, for up to 600 ms, so the page is never drawn under
+ * the strip and then moved beside it.
  */
 export const safeAreaLaunchScript = `(() => {
     if (navigator.standalone !== true || !matchMedia('(orientation: portrait)').matches) return;
@@ -52,7 +56,12 @@ export const safeAreaLaunchScript = `(() => {
             if (read().fenced) store(fenceKey, screen.width);
         }, 1000);
     });
-    const settled = (state) => awaitFence ? state.fenced : state.top > 0 || state.side > 0;
+    const cover = screen.width === 466;
+    const settled = (state) => {
+        if (awaitFence) return state.fenced;
+        if (cover) return root.hasAttribute('data-side-bar');
+        return state.top > 0 || state.side > 0;
+    };
     const complete = (state) => settled(state) && !(state.side > 0 && !state.fenced && !awaitFence);
     const finish = (state) => {
         probe.remove();
@@ -167,7 +176,9 @@ export const viewportFloorScript = `(() => {
  * Duo's last launch resize reaches only the visual viewport. Each change is
  * re-read every frame for 800 ms, because iOS can fire the resize before it
  * updates the insets: Safari on the folded Duo, rotated back to portrait,
- * otherwise kept landscape's right inset and the side bar.
+ * otherwise kept landscape's right inset and the side bar. A launch on the Duo
+ * cover is re-read the same way, because the inset arrives after the page
+ * starts and `safeAreaLaunchScript` keeps the page hidden until the mark.
  */
 export const islandSideScript = `(() => {
     const root = document.documentElement;
@@ -200,6 +211,7 @@ export const islandSideScript = `(() => {
     };
 
     mark();
+    if (screen.width === 466) remark();
     window.addEventListener('resize', remark);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', remark);
     if (screen.orientation) screen.orientation.addEventListener('change', remark);
