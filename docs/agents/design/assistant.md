@@ -15,7 +15,9 @@ and rendered in the app frame rather than inside `.app-content`, whose entrance
 animation transforms its children. Until someone moves him he starts docked left
 at the lowest height the clamp allows, just above the bottom navigation: on the
 right he covered the amounts column, the swipe-revealed delete button, and his
-own Settings switch. On desktop a left-docked launcher clears the 190 px
+own Settings switch. On the folded iPhone Duo he starts in the side strip
+instead, and his right dock is the strip (see the folded iPhone Duo in
+`shell-and-platform.md`). On desktop a left-docked launcher clears the 190 px
 sidebar, and from 1100 px the budget layout widens to at most 1200 px but always
 leaves 50 px of gutter on each side (`min(1200px, 100% - 100px)` in
 `responsive-motion.css`) so the docked launcher never covers item names; narrow

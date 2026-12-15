@@ -2,7 +2,7 @@
 
 Read this before changing the app frame, bottom navigation, continuous corners,
 safe areas, the PWA touch guards, pull-to-refresh, page entrances, the landscape
-phone layout, the rotate-to-portrait prompt, or the iPhone Duo launch images.
+phone layout, the rotate-to-portrait prompt, or the folded iPhone Duo layout.
 
 ## Bottom navigation
 
@@ -305,12 +305,18 @@ the Duo cover laid out at its full width. A media query is evaluated in the same
 frame as the layout it describes, so the full-width frame is never painted,
 whether it comes before, after, or between narrower ones. The 466 px is the Duo
 cover's `screen.width`; keep the CSS query and the script's `fullCover` query in
-step. A `resize` to the narrower page at any time writes the record, and a
-launch that ends at the cover's full width without narrowing removes it, so an
-iOS that keeps the page at 466 px (27.1, reportedly 27.3) costs one launch
-hidden for up to 3 s. No other screen matches the query. `html` carries
-`suppressHydrationWarning` because the script writes its inline style before
-hydration.
+step. A page still narrower a second after the script finishes, or a second
+after a `resize`, writes the record, and a page then at the cover's full width
+removes it. A narrower page seen only briefly does not write it, including on
+the script's first reading, which on 27.3 already finds the narrow page and
+finishes at once: a launch log from a folded Duo on iOS 27.3 showed the page at
+382 pt with no inset for its first frames, then at the full 466 pt with an 84 pt
+right inset from about 100 ms on, and recording that brief narrow page on every
+launch kept the record alive, so every launch hid its final, full-width layout
+for the whole 3 s. An iOS that keeps the page at 466 px now costs one launch
+hidden for up to 3 s, to drop a stale record. No other screen matches the query.
+`html` carries `suppressHydrationWarning` because the script writes its inline
+style before hydration.
 
 ## Touch guards, scroll surface, and month slide
 
@@ -570,9 +576,175 @@ reach the app behind it either. Keep the two queries identical. iOS ignores
 orientation locks for Home Screen web apps, so the app cannot hold itself in
 portrait instead.
 
-## Launch images
+## Folded iPhone Duo
 
-### iPhone Duo
+### Side bar
+
+Folded, the iPhone Duo's 466 × 678 pt cover screen puts its status bar, camera,
+and Dynamic Island in an 84 pt strip down the right edge rather than across the
+top, and moves native apps' tab bars into that strip. The installed app draws
+the full width under it and gets `env(safe-area-inset-right)` of 84 with a top
+inset of 0, while still reporting a rotation of 0, so `islandSideScript` cannot
+tell from the angle. It also marks `html` with `data-side-bar='right'` while the
+page is under 760 px wide and its right inset is at least 44 px and larger than
+its top inset. Today that is only the folded Duo: unfolded in landscape, the
+same strip comes with the 760 px desktop layout, which is left alone at the
+user's direction, and unfolded in portrait the status bar is back on top. The
+insets are read by a probe that is attached only while it measures, and the
+check re-runs on visual-viewport resizes, because the Duo's last resize at
+launch reaches only the visual viewport. After any resize or orientation change
+it re-reads the insets every frame for 800 ms, because iOS can fire the resize
+before it updates them: in Safari on the folded Duo (where Safari's own toolbar
+fills the strip and the page gets no right inset in portrait), rotating to
+landscape and back left landscape's right inset in place, so the page kept the
+vertical side bar over its content. Folding and unfolding switch layouts live.
+
+### Layout
+
+Under `:root[data-side-bar='right']` at the end of `responsive-motion.css`,
+`--side-bar-inset` is the right inset:
+
+- **Page.** `.app-main` pads its right edge by `--side-bar-inset`, so the
+  header, Month actions, and every page end at the strip. Before this, Month
+  actions sat under the camera.
+- **Sheets.** Every sheet spans the full width of the screen, strip included, at
+  the user's direction, since below the strip's status area the strip holds only
+  the tab bar, the plus, and Better Buddy, which a sheet covers anyway. A sheet
+  whose resting top reaches above `--side-bar-top` (the status items plus the
+  expanded Dynamic Island's reach) is marked `data-reaches-strip-status` by
+  `useSheetStripReach` (`sheet-strip-reach.ts`), a ref callback on the content
+  that marks it as it mounts, before its first paint, and rechecks as it
+  resizes, such as when it grows for the keyboard; marked a frame later, its
+  contents narrowed mid-entrance and stayed blank until the sheet landed. Its
+  drag region, body, and footer then keep `--side-bar-inset` clear of the strip,
+  so its fields and header submit never sit under the clock, Wi-Fi, or island;
+  the submit stays at the right end of that narrower header (moving it beside
+  the title put it too far left for the user). `--side-bar-top` is registered as
+  a `<length>` with `@property` so the hook reads it back resolved. Sheets used
+  to stop at the strip altogether (`right: --side-bar-inset`). The
+  `capped-mobile` sheet (add and edit transaction) comes all the way up to the
+  top of the screen, over the 62 px mobile header
+  (`max-height: --viewport-height`), at the user's request for now: the phone
+  rule, 77 px below the top safe area, left it short on the folded Duo, which
+  has no top inset, and 10 px below the header, then 24 px below the top, were
+  still not high enough.
+- **Pushed details.** The navigation detail's header, summary strip, and body
+  are absolutely positioned, so each is inset individually. The detail itself
+  still spans the strip and covers the tab bar, so its floating plus (Record
+  income, budget-item Add transaction) docks at the bottom of the strip, where
+  the tab bar would be, `--bottom-nav-offset` plus `--side-bar-gap` up (raised
+  off the bottom edge at the user's request), and the body drops the 94 px
+  clearance it kept for the plus. Its header action (the income source's Edit
+  appearance) renders in `.navigation-detail-strip-action` instead, 60 px above
+  that plus as a 48 px glass button: the header clips everything outside its own
+  box (`overflow: hidden` and `contain: layout`), so CSS alone could not move
+  it, and `NavigationDetail` reads `useSideBar`.
+- **Detail back button.** Following iOS 27.1's vertical bars, where the back
+  button is the first item under the status bar, the pushed detail draws its
+  back button as a 48 px glass button at the top of the strip
+  (`.navigation-detail-strip-back`, `--side-bar-top` plus 22 px down, clear of
+  the expanded Dynamic Island), above the header action and the plus, at the
+  user's request. The header's own chevron is `visibility: hidden` rather than
+  removed: the title collapse and docked summary measure it (`title-motion.ts`,
+  `summary-motion.ts`) for the compact header's height, and hidden it keeps its
+  box while leaving taps, focus, and VoiceOver to the strip button. Edge-swipe
+  back is unchanged.
+- **Toast and sync pill.** The toast and the sync pill center in what is left of
+  the screen. The pill stays in the header at the user's direction; a vertical
+  glass tag in the strip was tried and reverted.
+- **Strip axis.** Everything in the strip centers on `--side-bar-axis`, a
+  `right` offset for an item as wide as the tab bar: the strip's center nudged
+  left by `--side-bar-nudge` (6 px), at the user's request, so the strip centers
+  on the native status bar. iOS centers the clock, Wi-Fi, and camera about 6 pt
+  left of the 84 pt strip's center (417.5 pt against 424 on the 466 pt cover,
+  measured in the Simulator); 4 px still left the tab bar 2.5 pt right of them.
+  Narrower items add half the difference.
+- **Floating plus.** The floating add button, and its Recently deleted Restore
+  form, docks in the strip (`--side-bar-plus-bottom`), `--side-bar-gap` above
+  Better Buddy while he is docked right in the strip, at the user's direction,
+  or that far above the tab bar without him (a `:has()` rule on the right-docked
+  launcher), so it no longer covers page content. It still appears only once the
+  in-page Add transaction button scrolls away, and its 36 px rise now springs it
+  up out of the tab bar.
+- **Strip buttons.** `StripButton` (`strip-button.tsx`) portals a glass button
+  into the strip 60 px above the plus's spot (`--side-bar-accessory-bottom`)
+  only while `useSideBar` is true, and pops in and out like the plus.
+  Transactions' is a search button that focuses the search field with
+  `focusStill` and scrolls up to it, hidden in Recently deleted. It appears only
+  once the search field is fully out of view, at the user's direction, rather
+  than with the plus. Income's Add source plus is a `FloatingAddButton` with
+  `stripOnly`, which hides it outside the side bar.
+- **Budget's balance.** Budget keeps the docked Left-to-budget strip and its P/R
+  switch, which drop under the header as on phones. A strip gauge (the summary
+  arc, Left to budget, and a P·R mark in an 88 px capsule above the tab bar) was
+  tried and removed at the user's direction, to keep room in the strip.
+- **While editing a plan.** Unlike on phones, the plus, the strip buttons, and
+  Better Buddy stay in place while a planned amount is edited, at the user's
+  request, and so does the vertical tab bar. `budget-and-inputs.md` has the
+  rule.
+- **Better Buddy.** Docked right, he has one fixed place in the strip, at the
+  user's direction: on its axis, his 64 px box (`--side-bar-buddy`) 4 px above
+  the tab bar (`--side-bar-buddy-bottom`), with the plus and the strip buttons
+  stacked above him. When he docks into the strip or leaves it (dragged to the
+  left edge, or switched on or off in Settings), the plus and strip buttons
+  glide to their new places over 480 ms (`--side-bar-slot-ease`, a `bottom`
+  transition), at the user's request. The `:has()` rule that moves them sets the
+  strip offsets on those buttons only, not on `:root`: a custom property changed
+  on the root restyles the whole page in the frame Better Buddy is let go, which
+  hitched his landing. Unless he is docked on the left edge of the page, nothing
+  in the strip covers page content, so every `.screen` drops the 80 px reserve
+  `assistant.css` adds for him and the 86 px Budget and Transactions keep for
+  the plus, to the plain 28 px, and that `padding-bottom` eases the same way. He
+  was first centered in the free band below the status items, but the Dynamic
+  Island grows down the strip for Live Activities and covered him. It overrides
+  `--assistant-launcher-top`, so the drop height is ignored there. A launcher
+  never moved before starts there rather than bottom left; a saved position is
+  kept.
+- **Dynamic Island clearance.** The detail back button starts 22 px below
+  `--side-bar-top`, which is `--side-bar-status-height` (152 px, the bottom of
+  the Duo's Wi-Fi icon, measured in the Simulator) plus
+  `--side-bar-island-clearance` (80 px), because the expanded island covered it.
+  A web page gets no inset change or event when the island grows, so the
+  clearance is fixed at its largest reach.
+- **Button size.** Strip buttons are 48 px glass circles (`--side-bar-button`),
+  stacked 8 px apart (`--side-bar-gap`), the first 22 px below `--side-bar-top`,
+  matching what iOS draws in the strip for native apps: Safari's strip buttons
+  measured 48 pt across, the first starting about 23 pt below the status items,
+  about 12 pt apart, in the Simulator. They were 56 px until the user found them
+  large, and 12 px apart until the user asked for the whole strip a little
+  tighter.
+- **Glass.** In the strip, the pluses and strip buttons use the tab bar's glass
+  (the `.bottom-nav-surface` fill, blur, and sheen) with a blue icon, so the
+  strip reads as one material. They draw no rim ring or 0.5 px hairline: on a 48
+  px circle those read as a gray line around the button, which the user found
+  odd. The glass sits on the button itself: the plus fades its own opacity as it
+  enters and leaves, and an ancestor below full opacity would become a backdrop
+  root and blank a child's blur. A circle needs no continuous corners, since
+  WebKit clips the blur to `border-radius`.
+- **Tab bar.** The bottom navigation becomes a vertical capsule docked at the
+  bottom of the strip, on the strip axis, like the Duo's native tab bars, at
+  their size, at the user's direction: 48 pt wide (`--bottom-nav-bar-height`),
+  four 50 pt tabs (`--bottom-nav-tab-height`), 6 pt padding
+  (`--bottom-nav-padding`), and the lens inset 2 pt from each side and 58 pt
+  tall, overhanging its 50 pt tab by `--side-bar-lens-overhang` (4 pt) at each
+  end so it sits 2 pt inside the bar's ends, as native's does. The lens is a
+  flat gray capsule, `rgb(120 120 140 / 19%)` darkening to 22 % over its top
+  third, with no white rim or inner highlights, matching the native lens's
+  `#e5e5ea` and its slightly darker top (`#e0e0e6`); `--bottom-nav-offset` from
+  the bottom. A SwiftUI `TabView` in the iOS 27.1 Duo Simulator measured 48.3 pt
+  wide and 212.7 pt tall, with tabs 50 pt apart centered at 418 pt and a 43.7 pt
+  lens; it was 62 pt wide with 56 pt tabs until the user found it large. Tabs
+  show icons only, with their labels visually hidden but still read, as the
+  cover's own strip buttons do. The lens moves by `--bottom-nav-index` on the Y
+  axis and stretches vertically (`bottom-nav-lens-stretch-vertical`). The bar
+  enters by sliding in from the right, through `--bottom-nav-hidden-x` (0
+  elsewhere) beside `--bottom-nav-hidden-offset`. `--bottom-nav-height` drops to
+  `--bottom-nav-offset`, since nothing sits across the bottom any more, which
+  pulls in content padding, scroll padding, the toast, and Better Buddy's bottom
+  reserve. A drag's edge auto-scroll measures from the list's own bottom instead
+  of the bar's top.
+
+### Launch image
 
 `src/app/ios-startup-viewports.json` lists both Duo screens, the 466 × 678 pt
 cover and the 669 × 951 pt inner screen, each at 3×, so the Duo gets the same
@@ -598,3 +770,12 @@ every unfolded orientation, landscape cannot get a different or blank image; the
 user chose to keep the logo rather than a plain white splash on the Duo.
 
 [webkit-241799]: https://bugs.webkit.org/show_bug.cgi?id=241799
+
+Better Buddy and the hold menu already offset themselves by
+`env(safe-area-inset-right)`. The calculator bar does too elsewhere, but here
+its keys run the full width, under the strip, at the user's request: the bar
+sits just above the keyboard, where the strip holds nothing, so its right
+padding drops back to 6 px. Folded in landscape is reachable in the Simulator
+only through DeviceHub's rotate button: `simctl` and XCUITest rotation report
+success without turning the cover screen, and DeviceHub's rotations can leave
+the interface sideways until the device is rebooted.

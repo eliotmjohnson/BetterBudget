@@ -1,6 +1,7 @@
 import type { StillField } from './field';
 import {
     isKeyboardFitMotion,
+    keyboardFitSettled,
     pendingSheetRise,
     settledClientHeight
 } from '@/components/ui/keyboard-fit';
@@ -74,18 +75,43 @@ function settledBottom(scroller: HTMLElement) {
     );
 }
 
+/** Whether `animation` is a sheet's `sheet-in` entrance, still running. */
+function isSheetEntrance(animation: Animation) {
+    return (
+        animation instanceof CSSAnimation &&
+        animation.animationName === 'sheet-in' &&
+        isRunningFiniteAnimation(animation)
+    );
+}
+
+/**
+ * How far below its resting place a sheet around `element` still is while
+ * its entrance runs, or 0: the entrance only translates the sheet, so a field
+ * inside it ends up exactly that much higher than it is now.
+ */
+function entranceOffset(element: HTMLElement) {
+    for (
+        let node: HTMLElement | null = element;
+        node;
+        node = node.parentElement
+    )
+        if (node.getAnimations().some(isSheetEntrance))
+            return new DOMMatrixReadOnly(getComputedStyle(node).transform).m42;
+
+    return 0;
+}
+
 /**
  * Whether `animation` moves an ancestor for a while and then stops: a
  * transition, such as a pushed detail sliding in, other than a sheet's
  * keyboard inset, or a running finite CSS animation
- * (`isRunningFiniteAnimation`), such as a sheet's entrance when a field is
- * focused as it opens.
+ * (`isRunningFiniteAnimation`) other than a sheet's entrance.
  */
 function isSettlingMotion(animation: Animation) {
     if (animation instanceof CSSTransition)
         return !isKeyboardFitMotion(animation);
 
-    return isRunningFiniteAnimation(animation);
+    return isRunningFiniteAnimation(animation) && !isSheetEntrance(animation);
 }
 
 /**
@@ -128,13 +154,22 @@ function movingAncestors(element: HTMLElement) {
  * which it measures from where the field will end up once the sheet has
  * risen, by lowering the line it must clear by the rise still to come: waiting
  * for the inset held the Add transaction reveal back until the keyboard had
- * finished opening. It measures on the animation frame after
+ * finished opening. A sheet's entrance is handled the same way, by
+ * how far the sheet still has to slide up, so a field focused as its sheet
+ * opens scrolls into view while the sheet rises rather than after it has
+ * stopped. It measures on the animation frame after
  * each viewport resize, never in
  * the event: iOS reports the keyboard's full size the moment a field takes
  * focus, and a sheet only makes room for it in that next frame, so a reveal
  * measured in the event found the field deep behind the keyboard and padded
  * the sheet's body by that much at once, a one-frame jump that the sheet's
- * own inset then added to. Stops listening when the field blurs.
+ * own inset then added to. After its first scroll it checks once more when
+ * the sheet's inset has settled: a content-sized sheet that its inset grows
+ * to exactly its `max-height` cannot grow by the scroll-room loan as well, so
+ * the loan turns into scroll room only after the smooth scroll, clamped to
+ * the room there was when it started, has already stopped short. That left
+ * Add budget item's planned amount behind the calculator bar on the folded
+ * iPhone Duo. Stops listening when the field blurs.
  */
 export function revealAboveKeyboard(
     field: StillField,
@@ -145,6 +180,7 @@ export function revealAboveKeyboard(
 
     if (!viewport || !scroller) return;
     let waiting = false;
+    let rechecked = false;
     const reveal = () => {
         if (waiting) return;
         const moving = movingAncestors(scroller);
@@ -159,7 +195,7 @@ export function revealAboveKeyboard(
             return;
         }
         const shown = shownField(field);
-        const rise = pendingSheetRise(scroller);
+        const rise = pendingSheetRise(scroller) + entranceOffset(scroller);
         const barTop =
             viewport.offsetTop +
             viewport.height -
@@ -187,6 +223,12 @@ export function revealAboveKeyboard(
             if (scroll <= 0) return;
             lendScrollRoom(scroller, scroll);
             scroller.scrollBy({ top: scroll, behavior: 'smooth' });
+            if (!rechecked) {
+                rechecked = true;
+                void keyboardFitSettled(scroller).then(() => {
+                    if (document.activeElement === field) schedule();
+                });
+            }
 
             return;
         }

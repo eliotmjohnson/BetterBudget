@@ -17,9 +17,13 @@
  * reports the inset at full width before it narrows the page. While a record
  * exists, `data-fence-launch` on `html` for the first 3 s lets `tokens.css`
  * hide the page in any frame it is laid out at the Duo cover's full 466 px, so
- * the full-width frame never shows whatever order iOS reports things in; a
- * resize to the narrower page at any time writes the record, and a launch that
- * ends still at 466 px without narrowing drops it.
+ * the full-width frame never shows whatever order iOS reports things in. A
+ * page still narrower a second after the script finishes or after a resize
+ * writes the record, and one at 466 px then drops it; a narrower page seen
+ * only briefly never writes it, because iOS
+ * 27.3 lays the page out 84 px narrower for its first frames, then at the full
+ * 466 px with the strip as an inset, and recording that brief narrow page hid
+ * every launch's final, full-width layout for the whole 3 s.
  */
 export const safeAreaLaunchScript = `(() => {
     if (navigator.standalone !== true || !matchMedia('(orientation: portrait)').matches) return;
@@ -44,26 +48,28 @@ export const safeAreaLaunchScript = `(() => {
         setTimeout(() => root.removeAttribute('data-fence-launch'), 3000);
     }
     addEventListener('resize', () => {
-        if (read().fenced) store(fenceKey, screen.width);
+        setTimeout(() => {
+            if (read().fenced) store(fenceKey, screen.width);
+        }, 1000);
     });
     const settled = (state) => awaitFence ? state.fenced : state.top > 0 || state.side > 0;
     const complete = (state) => settled(state) && !(state.side > 0 && !state.fenced && !awaitFence);
-    let fencedSeen = false;
     const finish = (state) => {
         probe.remove();
         root.removeAttribute('data-safe-area-pending');
         root.style.removeProperty('--safe-area-top-launch');
         if (state.top > 0) store(key, state.top);
         else if (state.side > 0) store(sideKey, 1);
-        if (fencedSeen) store(fenceKey, screen.width);
-        else if (awaitFence || fullCover.matches) { try { localStorage.removeItem(fenceKey); } catch {} }
+        setTimeout(() => {
+            if (read().fenced) store(fenceKey, screen.width);
+            else if (fullCover.matches) { try { localStorage.removeItem(fenceKey); } catch {} }
+        }, 1000);
     };
 
     probe.style.cssText = 'position:fixed;top:0;width:max(env(safe-area-inset-left),env(safe-area-inset-right));height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
     root.append(probe);
     const initial = read();
 
-    fencedSeen = initial.fenced;
     if (complete(initial)) return finish(initial);
     let shown = settled(initial);
 
@@ -80,7 +86,6 @@ export const safeAreaLaunchScript = `(() => {
         const state = read();
         const elapsed = performance.now() - startedAt;
 
-        fencedSeen = fencedSeen || state.fenced;
         if (!shown && (settled(state) || elapsed >= hold)) {
             shown = true;
             root.removeAttribute('data-safe-area-pending');
@@ -151,21 +156,52 @@ export const viewportFloorScript = `(() => {
 
 /**
  * Inline head script that marks `html` with `data-island` (`left`, `right`, or
- * `top`) from the screen's rotation, and keeps it current on every resize and
- * orientation change. iOS reports equal
- * left and right insets in landscape, so the landscape layout reads this to
- * pad only the side the Dynamic Island is on.
+ * `top`) from the screen's rotation, and with `data-side-bar='right'` while a
+ * page narrower than 760 px has its status bar down the right edge instead of
+ * across the top, as the folded iPhone Duo does, and keeps both current on
+ * every resize and orientation change. iOS reports equal left and right insets
+ * in landscape, so the landscape layout reads `data-island` to pad only the
+ * side the Dynamic Island is on. The side bar is read from the insets, not the
+ * rotation, because the folded Duo reports a rotation of 0 with its status bar
+ * on the right; it is re-read on visual-viewport resizes too, because the
+ * Duo's last launch resize reaches only the visual viewport. Each change is
+ * re-read every frame for 800 ms, because iOS can fire the resize before it
+ * updates the insets: Safari on the folded Duo, rotated back to portrait,
+ * otherwise kept landscape's right inset and the side bar.
  */
 export const islandSideScript = `(() => {
     const root = document.documentElement;
+    const probe = document.createElement('div');
+
+    probe.style.cssText = 'position:fixed;top:0;width:env(safe-area-inset-right);height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
     const mark = () => {
         const angle = screen.orientation ? screen.orientation.angle : Number(window.orientation) || 0;
 
+        root.append(probe);
+        const box = probe.getBoundingClientRect();
+
+        probe.remove();
+
         root.setAttribute('data-island', angle === 90 ? 'left' : angle === 270 || angle === -90 ? 'right' : 'top');
+        if (innerWidth < 760 && box.width >= 44 && box.width > box.height) root.setAttribute('data-side-bar', 'right');
+        else root.removeAttribute('data-side-bar');
+    };
+
+    let settleUntil = 0;
+    const settle = () => {
+        mark();
+        if (performance.now() < settleUntil) requestAnimationFrame(settle);
+    };
+    const remark = () => {
+        const settling = performance.now() < settleUntil;
+
+        settleUntil = performance.now() + 800;
+        if (!settling) settle();
     };
 
     mark();
-    window.addEventListener('resize', mark);
-    if (screen.orientation) screen.orientation.addEventListener('change', mark);
-    else window.addEventListener('orientationchange', mark);
+    window.addEventListener('resize', remark);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', remark);
+    if (screen.orientation) screen.orientation.addEventListener('change', remark);
+    else window.addEventListener('orientationchange', remark);
 })();`;

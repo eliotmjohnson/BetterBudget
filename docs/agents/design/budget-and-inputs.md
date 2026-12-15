@@ -357,10 +357,16 @@ Each file beats one of iOS's reveals:
   pre-keyboard height, since a smooth scroll is clamped to the room there is
   when it starts, so once the inset settles the surplus beyond the furthest
   scroll target is dropped (`trimOnceSettled`), or a flick would scroll into an
-  empty stretch below the last field. The loan is added to the container's
-  stylesheet padding, read at the first loan, because `.navigation-detail-body`
-  has its own bottom padding (20 px, or 94 px beside a floating action, plus the
-  safe area) that an inline value would otherwise replace.
+  empty stretch below the last field. A content-sized sheet whose inset grows it
+  to exactly its `max-height` cannot also grow by the loan, so there the loan
+  becomes scroll room only after the reveal's smooth scroll has already stopped
+  short; the reveal therefore checks once more when the inset has settled and
+  scrolls whatever is still covered. Without it, Add budget item's planned
+  amount stayed behind the calculator bar on the folded iPhone Duo. The loan is
+  added to the container's stylesheet padding, read at the first loan, because
+  `.navigation-detail-body` has its own bottom padding (20 px, or 94 px beside a
+  floating action, plus the safe area) that an inline value would otherwise
+  replace.
 
 `stand-in.ts` holds the one stand-in shared by parking and veiling, and
 `reveal.ts` measures the stand-in rather than the hidden field while one is up.
@@ -397,10 +403,9 @@ cover so their bodies end above it (`sheets-and-menus.md`, Keyboard fit).
 
 `reveal.ts` waits for any CSS transition, or finite CSS animation, running on
 the scroll container or an ancestor before it measures, such as a pushed detail
-sliding in or a sheet's entrance when a field is focused as the sheet opens (Add
-transaction's Amount), because a field measured mid-motion would be scrolled for
-where it was rather than where it ends. Only an animation still playing on the
-document timeline counts (`isRunningFiniteAnimation` in
+sliding in, because a field measured mid-motion would be scrolled for where it
+was rather than where it ends. Only an animation still playing on the document
+timeline counts (`isRunningFiniteAnimation` in
 `src/components/ui/running-animation.ts`, which `keyboard-fit` also uses to tell
 a sheet is entering): `.app-content--enter > *` keeps its finished `page-enter`
 applied with a `both` fill, so counting finished, endless, or scroll-driven
@@ -411,7 +416,12 @@ until the keyboard has finished opening: the reveal asks `pendingSheetRise` in
 `keyboard-fit/pending.ts` how much further the sheet's top will still rise, the
 sheet's header, footer, full body content, and target inset up to its
 `max-height`, and clears the keyboard from where the field will end up, so it
-scrolls alongside the keyboard as the Budget page does. The line a field clears
+scrolls alongside the keyboard as the Budget page does. A sheet's `sheet-in`
+entrance is a second exception, at the user's request: waiting for it held the
+scroll that brings a field focused as its sheet opens (Add transaction's Amount)
+into view until the sheet had stopped. The entrance only translates the sheet,
+so the reveal adds the sheet's remaining offset (its computed transform) to the
+line in the same way and scrolls while the sheet rises. The line a field clears
 is the keyboard's (or the calculator bar's) top or the end of the scroll
 container, whichever comes first once the sheet has fitted
 (`settledClientHeight`), because a sheet's footer, such as Add transaction's
@@ -656,7 +666,12 @@ title bar stays in place. On touch screens (`pointer: coarse`) Better Buddy runs
 off his edge with the same `buddy-leave` animation the chat uses and ignores
 pointers, and when the field blurs the rule stops matching, so the launcher's
 `buddy-arrive` restarts and he flies back in as after closing the chat. A mouse
-edit leaves him in place.
+edit leaves him in place. On the folded iPhone Duo, at the user's request,
+Better Buddy, the floating plus, and the side strip's search button stay put
+while a plan is edited, since none of them covers the rows there: the
+`:root[data-side-bar='right'][data-editing-plan]` rules in
+`responsive-motion.css` restate their visible-state animations, which as the
+same value does not replay them, and the vertical tab bar stays too.
 
 **Why planned amounts use still focus.** When iOS slides the page toward a
 focused field, everything about to leave the top of the screen (header, Left to

@@ -14,7 +14,7 @@ contracts built on them.
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | The pushed detail view, its collapsing title and header shadow, or either docked summary strip                                                                             | `docs/agents/design/navigation-detail.md`  |
 | Sheets, the transaction hold menu, or toasts                                                                                                                               | `docs/agents/design/sheets-and-menus.md`   |
-| Bottom navigation, continuous corners, safe areas, touch guards, pull-to-refresh, page entrance, landscape phones, the rotate-to-portrait prompt, or the Duo launch images | `docs/agents/design/shell-and-platform.md` |
+| Bottom navigation, continuous corners, safe areas, touch guards, pull-to-refresh, page entrance, landscape phones, the rotate-to-portrait prompt, or the folded iPhone Duo | `docs/agents/design/shell-and-platform.md` |
 | Budget rows, reordering, the summary arc, Transactions filters and Recently deleted, or money inputs and the calculator                                                    | `docs/agents/design/budget-and-inputs.md`  |
 | The Better Buddy launcher, its throw, fall, and spaceship, or the chat sheet                                                                                               | `docs/agents/design/assistant.md`          |
 

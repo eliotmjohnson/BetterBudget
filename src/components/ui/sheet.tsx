@@ -4,6 +4,8 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useContinuousCorners } from './continuous-corners';
 import { isCalculatorBarTarget } from './currency-input/operator-bar';
 import { useKeyboardFit } from './keyboard-fit';
+import { keepDrawingDuringEntrance } from './sheet-entrance';
+import { useSheetStripReach } from './sheet-strip-reach';
 import { focusStill, isStillField } from './still-focus';
 import { isToastTarget } from './toast-provider';
 import {
@@ -178,6 +180,7 @@ export function Sheet({
     const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useKeyboardFit(contentRef, open, followKeyboard);
+    const attachContent = useSheetStripReach(contentRef);
 
     useEffect(
         () => () => {
@@ -193,13 +196,17 @@ export function Sheet({
 
             return;
         }
+        const stopDrawing = keepDrawingDuringEntrance(() => contentRef.current);
         let enterFrame = requestAnimationFrame(() => {
             enterFrame = requestAnimationFrame(() => {
                 if (overlayRef.current) overlayRef.current.dataset.entered = '';
             });
         });
 
-        return () => cancelAnimationFrame(enterFrame);
+        return () => {
+            cancelAnimationFrame(enterFrame);
+            stopDrawing();
+        };
     }, [open]);
 
     const fadeOverlay = (progress: number, transition = 'none') => {
@@ -376,7 +383,7 @@ export function Sheet({
                     data-layer={layer}
                 />
                 <Dialog.Content
-                    ref={contentRef}
+                    ref={attachContent}
                     className='sheet-content'
                     data-has-footer={footer ? 'true' : 'false'}
                     data-interaction-disabled={
