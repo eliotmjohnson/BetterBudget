@@ -326,9 +326,21 @@ under the camera) before it moved beside the strip: the first narrow reading had
 counted as settled and revealed it. `islandSideScript` re-reads the insets every
 frame for the first 800 ms on that screen, because the inset can arrive without
 a `resize`. The first launch on an iOS that keeps the page at 382 pt (27.2)
-waits the full 600 ms and writes the record; later ones do not. `html` carries
-`suppressHydrationWarning` because the script writes its inline style before
-hydration.
+waits the full 600 ms and writes the record; later ones do not.
+
+Production still snapped on 6.14.4: a recording showed three frames at 466 pt
+without the strip, the first painted before the rest of the HTML had arrived, so
+the script had not held the page. Why is unconfirmed; a wrong early
+`screen.width` would do it, since every script hold keys on it. So the frame
+itself is now matched in CSS, with no script measurement: `tokens.css` hides
+`body` and pauses animations in any installed-app portrait frame 466 px wide
+whose `html` has neither `data-side-bar` nor `data-launched`, which
+`islandSideScript` sets a second after the page starts as the cap. That script
+also re-reads the insets for its first 800 ms on every screen, without checking
+`screen.width`. No other iPhone is 466 px wide.
+
+`html` carries `suppressHydrationWarning` because the script writes its inline
+style before hydration.
 
 ## Touch guards, scroll surface, and month slide
 

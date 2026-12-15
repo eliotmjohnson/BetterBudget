@@ -178,9 +178,11 @@ export const viewportFloorScript = `(() => {
  * Duo's last launch resize reaches only the visual viewport. Each change is
  * re-read every frame for 800 ms, because iOS can fire the resize before it
  * updates the insets: Safari on the folded Duo, rotated back to portrait,
- * otherwise kept landscape's right inset and the side bar. A launch on the Duo
- * cover is re-read the same way, because the inset arrives after the page
- * starts and `safeAreaLaunchScript` keeps the page hidden until the mark.
+ * otherwise kept landscape's right inset and the side bar. A launch is re-read
+ * the same way, because the inset can arrive after the page starts. Until
+ * `data-launched` is set a second after the page starts, `tokens.css` hides any
+ * installed-app frame laid out 466 px wide without the side-bar mark, which is
+ * the Duo cover before its strip layout applies.
  */
 export const islandSideScript = `(() => {
     const root = document.documentElement;
@@ -213,7 +215,8 @@ export const islandSideScript = `(() => {
     };
 
     mark();
-    if (screen.width === 466) remark();
+    remark();
+    setTimeout(() => root.setAttribute('data-launched', ''), 1000);
     window.addEventListener('resize', remark);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', remark);
     if (screen.orientation) screen.orientation.addEventListener('change', remark);

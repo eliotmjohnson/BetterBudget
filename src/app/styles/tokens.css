@@ -71,6 +71,16 @@ html[data-safe-area-pending] ::after {
         animation-play-state: paused !important;
     }
 }
+@media (display-mode: standalone) and (orientation: portrait) and (width: 466px) {
+    html:not([data-side-bar], [data-launched]) body {
+        visibility: hidden;
+    }
+    html:not([data-side-bar], [data-launched]) *,
+    html:not([data-side-bar], [data-launched]) ::before,
+    html:not([data-side-bar], [data-launched]) ::after {
+        animation-play-state: paused !important;
+    }
+}
 
 @supports (corner-shape: round) {
     *,
