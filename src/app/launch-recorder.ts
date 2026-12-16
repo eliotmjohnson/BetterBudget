@@ -7,10 +7,12 @@ export const LAUNCH_RECORDER_LOG_KEY = 'betterBudgetLaunchLog';
  * it on for this device. Each change of size, insets, installed-app state,
  * `html` attributes, or header width is logged for 4 s from the first frame,
  * and again from each return to view. Each sample runs in a task queued by an
- * animation frame, so it follows that frame's drawing. A launch is `snapped` when the visible header's width changed or a visible page
- * 466 px wide left no room for the strip. The log stays in this device's
- * `localStorage`, holds no budget data, and keeps 12 launches, dropping the
- * oldest that did not snap first.
+ * animation frame, so it follows that frame's drawing. A launch is `snapped`
+ * when the visible header's width or top padding changed or a visible page 466
+ * px wide left no room for the strip. Requests slower than 800 ms keep their
+ * connection timings. The log stays in this device's `localStorage`, holds no
+ * budget data, and keeps 12 launches, dropping the oldest that did not snap
+ * first.
  */
 export const launchRecorderScript = `(() => {
     const switchKey = '${LAUNCH_RECORDER_SWITCH_KEY}';
@@ -39,6 +41,7 @@ export const launchRecorderScript = `(() => {
     const probe = document.createElement('div');
     let last = '';
     let headerWidth = 0;
+    let headerTop = -1;
     let frames = 0;
     let marked = false;
 
@@ -53,6 +56,7 @@ export const launchRecorderScript = `(() => {
         const visible = document.body ? getComputedStyle(document.body).visibility === 'visible' : false;
         const room = main ? Math.round(parseFloat(getComputedStyle(main).paddingRight)) : -1;
         const width = header ? header.offsetWidth : 0;
+        const top = header ? Math.round(parseFloat(getComputedStyle(header).paddingTop)) : 0;
         const attributes = [...root.attributes].filter((item) => item.name !== 'lang').map((item) => item.name.replace('data-', '') + '=' + item.value).join(',');
         const row = [
             visible ? 'VISIBLE' : 'hidden',
@@ -64,6 +68,8 @@ export const launchRecorderScript = `(() => {
             'insetT' + Math.round(inset.height),
             'room' + room,
             'header' + width,
+            'top' + top,
+            'layoutH' + root.clientHeight,
             'nav' + navigator.standalone,
             'standalone' + matches('(display-mode: standalone)'),
             'portrait' + matches('(orientation: portrait)'),
@@ -75,7 +81,9 @@ export const launchRecorderScript = `(() => {
         if (visible && width > 0) {
             if (headerWidth > 0 && width !== headerWidth) flag('header ' + headerWidth + '>' + width);
             if (root.clientWidth === 466 && room < 44) flag('no strip room');
+            if (headerTop >= 0 && top !== headerTop) flag('top ' + headerTop + '>' + top);
             headerWidth = width;
+            headerTop = top;
         }
         if (row !== last) log(row);
         last = row;
@@ -85,6 +93,16 @@ export const launchRecorderScript = `(() => {
         entry.paints = performance.getEntriesByType('paint').map((item) => item.name + '=' + Math.round(item.startTime)).join(' ');
         const page = performance.getEntriesByType('navigation')[0];
 
+        entry.slow = performance.getEntriesByType('resource').concat(page || []).filter((item) => item.duration > 800).slice(0, 12).map((item) => [
+            item.name.split('/').pop().slice(0, 40),
+            item.nextHopProtocol,
+            'start' + Math.round(item.startTime),
+            'dns' + Math.round(item.domainLookupStart) + '-' + Math.round(item.domainLookupEnd),
+            'connect' + Math.round(item.connectStart) + '-' + Math.round(item.connectEnd),
+            'request' + Math.round(item.requestStart),
+            'response' + Math.round(item.responseStart) + '-' + Math.round(item.responseEnd),
+            'size' + item.transferSize
+        ].join(' '));
         if (page) entry.page = page.type + ' response=' + Math.round(page.responseStart) + '-' + Math.round(page.responseEnd) + ' dom=' + Math.round(page.domContentLoadedEventEnd) + ' load=' + Math.round(page.loadEventEnd);
         let launches = [];
 

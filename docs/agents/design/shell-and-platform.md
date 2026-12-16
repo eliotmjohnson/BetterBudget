@@ -260,21 +260,21 @@ jump. Do not substitute a fixed inset such as 59 px on that launch: it moves the
 header whenever the phone's real inset differs. The script then reads the probe
 every frame. Once iOS reports the inset it reveals the page and removes the
 launch value, since with a saved value the two are equal and removing it moves
-nothing, and it saves the real one. It reveals the page after 600 ms regardless
-and stops polling after 3 s. Landscape launches skip the fallback, since the top
-inset is 0 there. Hiding is limited to the first launch, because hiding on every
-launch shows a slow launch as a white pause each time. The folded iPhone Duo's
-466 × 678 pt cover screen puts its status bar in an 84 pt strip down the right
-edge and reports a top inset of 0, so the script also treats a side status bar
-as iOS having reported its insets: it reveals the page and drops any launch
-value at once, and records `betterBudgetSideInset` instead of a height. A device
-with that record uses the first-launch hold rather than a saved height, because
-a height saved on the unfolded screen in portrait (82 px) would otherwise pad
-the folded screen's header. On iOS 27.1 (and reportedly 27.3 beta 2) the
-installed app draws under the strip and gets a right inset of 84, so the probe
-measures the side insets. On iOS 27.2 and 27.2.1 the page is 382 pt beside the
-strip with every inset 0 except the bottom, so the script also counts a
-phone-sized page (screen under 760 px) at least 44 px narrower than
+nothing, and it saves the real one. It reveals the page 600 ms after the first
+frame regardless and stops polling 3 s after it. Landscape launches skip the
+fallback, since the top inset is 0 there. Hiding is limited to the first launch,
+because hiding on every launch shows a slow launch as a white pause each time.
+The folded iPhone Duo's 466 × 678 pt cover screen puts its status bar in an 84
+pt strip down the right edge and reports a top inset of 0, so the script also
+treats a side status bar as iOS having reported its insets: it reveals the page
+and drops any launch value at once, and records `betterBudgetSideInset` instead
+of a height. A device with that record uses the first-launch hold rather than a
+saved height, because a height saved on the unfolded screen in portrait (82 px)
+would otherwise pad the folded screen's header. On iOS 27.1 (and reportedly 27.3
+beta 2) the installed app draws under the strip and gets a right inset of 84, so
+the probe measures the side insets. On iOS 27.2 and 27.2.1 the page is 382 pt
+beside the strip with every inset 0 except the bottom, so the script also counts
+a phone-sized page (screen under 760 px) at least 44 px narrower than
 `screen.width` as a side status bar, ignoring an `innerWidth` of 0. Without
 that, a folded launch on 27.2 padded its header by the saved unfolded height for
 the full 3 s, or, with nothing saved, hid the page for 600 ms. On a 27.2 cold
@@ -328,19 +328,31 @@ frame for the first 800 ms on that screen, because the inset can arrive without
 a `resize`. The first launch on an iOS that keeps the page at 382 pt (27.2)
 waits the full 600 ms and writes the record; later ones do not.
 
-Hiding alone does not hold: every hold has a time cap, and production still
-snapped on 6.14.5. The cause on the phone is unconfirmed (iOS loading the app
-before it is on screen would use the caps up), but forcing the caps to expire in
-the Simulator reproduced the recorded frame on every launch. So the first layout
-is now the final one. `islandSideScript` saves the cover's right inset as
-`betterBudgetCoverInset` (installed app, 466 px wide) and on later launches sets
-`--side-bar-cover` to it and marks `data-side-bar` at once while the page is 466
-or 382 px wide. `tokens.css` turns that into `--side-bar-launch` only in a frame
-466 px wide, and `--side-bar-inset` is the larger of it and the real inset, so
-the 382 px frames reserve nothing twice. The first launch after this has nothing
-saved. A touch while iOS reports no inset drops the saved value, so an iOS that
-stops reporting the strip gets the plain layout back; it is not dropped on a
-timer, because a page loaded early can wait long without an inset.
+Every launch limit, on every iPhone, counts from the first animation frame, not
+from when the head scripts run. A phone log from 6.14.7 (iOS 27.3) showed why:
+on slow loads the scripts ran at 4.3 s but iOS drew nothing until 6.4 to 8.4 s,
+and it reports its insets only about 50 ms after that first frame, so limits
+counted from the scripts had always expired and the page was revealed before its
+final layout. Replaying that sequence against 6.14.7 in a desktop browser
+reproduced the snap on both screens, the folded one only with no saved strip
+width. The same log covered the unfolded screen, where `screen.width` is still
+466: sideways the page is first laid out 867 px wide and then 951 with an 84 px
+side inset, and upright the top inset goes from 0 to 82. The hold therefore also
+runs there, in both orientations, until iOS reports an inset and `innerWidth`
+has reached the layout's width. Other iPhones replayed the same way dropped the
+header when the top inset arrived, because the saved height had already been
+removed.
+
+The folded cover has a second guard, so its first layout is already the final
+one even without a hold. There, `islandSideScript` saves the cover's right inset
+as `betterBudgetCoverInset` (installed app, 466 px wide) and on later launches
+sets `--side-bar-cover` to it and marks `data-side-bar` at once while the page
+is 466 or 382 px wide. `tokens.css` turns that into `--side-bar-launch` only in
+a frame 466 px wide, and `--side-bar-inset` is the larger of it and the real
+inset, so the 382 px frames reserve nothing twice. The first launch after this
+has nothing saved. A touch while iOS reports no inset drops the saved value, so
+an iOS that stops reporting the strip gets the plain layout back; it is not
+dropped on a timer, because a page loaded early can wait long without an inset.
 
 `tokens.css` still hides `body` and pauses animations in any installed-app
 portrait frame 466 px wide whose `html` has neither `data-side-bar` nor
@@ -354,16 +366,16 @@ style before hydration.
 
 ### Launch recorder
 
-Temporary, until the folded Duo's launch snap is found: it survived 6.14.3 to
-6.14.6, appears on ordinary launches of the production app, and did not appear
-in 20 launches made one after another. Holding the version footer in Settings
-for 0.7 s opens its controls. While switched on for a device,
-`launchRecorderScript` (`src/app/launch-recorder.ts`) logs each launch's sizes,
-insets, installed-app state, `html` attributes, page errors, and timings to that
-device's `localStorage`, never to the server and with no budget data. It keeps
-12 launches and drops those without a snap first. It must stay the first head
-script, so it sees what the others change. Remove the script, its panel, its
-styles, and this section with the release that fixes the snap.
+Temporary. Its first log found the Duo's launch snap, fixed in 6.14.8; it stays
+until that holds on the phone and the cause of the 4 s connection stalls in the
+same log is known, so it also logs the connection timings of slow requests.
+Holding the version footer in Settings for 0.7 s opens its controls. While
+switched on for a device, `launchRecorderScript` (`src/app/launch-recorder.ts`)
+logs each launch's sizes, insets, installed-app state, `html` attributes, page
+errors, and timings to that device's `localStorage`, never to the server and
+with no budget data. It keeps 12 launches and drops those without a snap first.
+It must stay the first head script, so it sees what the others change. Remove
+the script, its panel, its styles, and this section once both are settled.
 
 ## Touch guards, scroll surface, and month slide
 

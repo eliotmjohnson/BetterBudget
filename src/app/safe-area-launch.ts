@@ -29,10 +29,18 @@
  * marked `data-side-bar` and `innerWidth` has reached the full 466 px, for up
  * to 600 ms, so the page is never drawn under the strip and then moved beside
  * it. iOS reports the inset and lays the page out at 466 px about 40 ms before
- * the visual viewport, and with it `innerWidth`, grows from 382 px.
+ * the visual viewport, and with it `innerWidth`, grows from 382 px. The
+ * unfolded Duo, whose `screen.width` is also 466, is held the same way in both
+ * orientations until iOS reports an inset and `innerWidth` has reached the
+ * layout's width. On every phone the limits count from the first frame, not from
+ * when the script runs, because on a slow load the first frame can come seconds
+ * later and iOS reports its insets only after it.
  */
 export const safeAreaLaunchScript = `(() => {
-    if (navigator.standalone !== true || !matchMedia('(orientation: portrait)').matches) return;
+    const duo = screen.width === 466;
+
+    if (navigator.standalone !== true) return;
+    if (!matchMedia('(orientation: portrait)').matches && !(duo && innerWidth >= 760)) return;
     const key = 'betterBudgetSafeAreaTop';
     const sideKey = 'betterBudgetSideInset';
     const fenceKey = 'betterBudgetFencedScreen';
@@ -46,7 +54,8 @@ export const safeAreaLaunchScript = `(() => {
 
         return { top: box.height, side: fenced >= 44 ? fenced : box.width, fenced: fenced >= 44 };
     };
-    const awaitFence = Number(load(fenceKey)) === screen.width;
+    const folded = () => innerWidth <= screen.width && matchMedia('(orientation: portrait)').matches;
+    const awaitFence = Number(load(fenceKey)) === screen.width && (!duo || folded());
     const fullCover = matchMedia('(device-width: 466px) and (width: 466px)');
 
     if (load(fenceKey)) {
@@ -58,10 +67,10 @@ export const safeAreaLaunchScript = `(() => {
             if (read().fenced) store(fenceKey, screen.width);
         }, 1000);
     });
-    const cover = screen.width === 466;
     const settled = (state) => {
         if (awaitFence) return state.fenced;
-        if (cover) return root.hasAttribute('data-side-bar') && !state.fenced;
+        if (duo && folded()) return root.hasAttribute('data-side-bar') && !state.fenced;
+        if (duo) return (state.top > 0 || state.side > 0) && innerWidth >= root.clientWidth;
         return state.top > 0 || state.side > 0;
     };
     const complete = (state) => settled(state) && !(state.side > 0 && !state.fenced && !awaitFence);
@@ -88,13 +97,15 @@ export const safeAreaLaunchScript = `(() => {
         const saved = Number(load(key)) || 0;
         const sided = load(sideKey) === '1';
 
-        if (saved > 0 && !sided && !awaitFence) root.style.setProperty('--safe-area-top-launch', saved + 'px');
+        if (saved > 0 && !sided && !awaitFence && !duo) root.style.setProperty('--safe-area-top-launch', saved + 'px');
         else root.setAttribute('data-safe-area-pending', '');
     }
     const hold = awaitFence ? 1500 : 600;
-    const startedAt = performance.now();
+    let startedAt = null;
     const check = () => {
         const state = read();
+
+        if (startedAt === null) startedAt = performance.now();
         const elapsed = performance.now() - startedAt;
 
         if (!shown && (settled(state) || elapsed >= hold)) {
@@ -182,7 +193,8 @@ export const viewportFloorScript = `(() => {
  * the same way, because the inset can arrive after the page starts. Until
  * `data-launched` is set a second after the page starts, `tokens.css` hides any
  * installed-app frame laid out 466 px wide without the side-bar mark, which is
- * the Duo cover before its strip layout applies.
+ * the Duo cover before its strip layout applies. That second and the launch's
+ * 800 ms count from the first frame.
  * The installed app also saves the cover's inset, and a later launch there has
  * the mark and `--side-bar-cover` from the start, so its first layout already
  * leaves room for the strip however late iOS reports the inset. A touch while
@@ -235,9 +247,13 @@ export const islandSideScript = `(() => {
         if (!settling) settle();
     };
 
+    const launch = () => {
+        remark();
+        setTimeout(() => root.setAttribute('data-launched', ''), 1000);
+    };
+
     mark();
-    remark();
-    setTimeout(() => root.setAttribute('data-launched', ''), 1000);
+    requestAnimationFrame(launch);
     window.addEventListener('resize', remark);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', remark);
     if (screen.orientation) screen.orientation.addEventListener('change', remark);
