@@ -352,6 +352,19 @@ category list blank, because it uses `content-visibility: auto`.
 `html` carries `suppressHydrationWarning` because the script writes its inline
 style before hydration.
 
+### Launch recorder
+
+Temporary, until the folded Duo's launch snap is found: it survived 6.14.3 to
+6.14.6, appears on ordinary launches of the production app, and did not appear
+in 20 launches made one after another. Holding the version footer in Settings
+for 0.7 s opens its controls. While switched on for a device,
+`launchRecorderScript` (`src/app/launch-recorder.ts`) logs each launch's sizes,
+insets, installed-app state, `html` attributes, page errors, and timings to that
+device's `localStorage`, never to the server and with no budget data. It keeps
+12 launches and drops those without a snap first. It must stay the first head
+script, so it sees what the others change. Remove the script, its panel, its
+styles, and this section with the release that fixes the snap.
+
 ## Touch guards, scroll surface, and month slide
 
 ### Touch guards

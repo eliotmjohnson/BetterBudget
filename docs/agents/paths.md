@@ -276,6 +276,9 @@ moved, renamed, or takes on a new responsibility.
 - `src/components/ui/sortable-list/` — `index.tsx` holds long-press activation,
   keyboard reordering, and the hook surface; `drag.ts` the pointer drag, list
   reflow, and edge auto-scroll; `preview.ts` the lifted drag copy.
+- `src/app/launch-recorder.ts` and
+  `src/components/settings/launch-recorder-panel.tsx` — the temporary launch
+  recorder ("Launch recorder" in `design/shell-and-platform.md`).
 - `src/app/safe-area-launch.ts` — the inline head scripts in `layout.tsx`: the
   launch backup for a late `env(safe-area-inset-top)` (saved height, or a
   first-launch hold), the landscape Dynamic Island side (`data-island`), the

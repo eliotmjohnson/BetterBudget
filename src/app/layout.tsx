@@ -4,6 +4,7 @@ import { Providers } from '@/components/providers';
 import { RotateToPortrait } from '@/components/shell/rotate-to-portrait';
 import { APP_DESCRIPTION, APP_NAME } from '@/domain/app-info';
 import { iosStartupImages } from './ios-startup-images';
+import { launchRecorderScript } from './launch-recorder';
 import {
     islandSideScript,
     safeAreaLaunchScript,
@@ -64,6 +65,9 @@ export default function RootLayout({
     return (
         <html lang='en' suppressHydrationWarning>
             <head>
+                <script
+                    dangerouslySetInnerHTML={{ __html: launchRecorderScript }}
+                />
                 <script
                     dangerouslySetInnerHTML={{ __html: safeAreaLaunchScript }}
                 />

@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sheet } from '@/components/ui/sheet';
+import { LaunchRecorderPanel } from './launch-recorder-panel';
 import { SettingsAssistantSection } from './settings-assistant-section';
 import { SettingsDataSection } from './settings-data-section';
 import { SettingsNotificationsSection } from './settings-notifications-section';
@@ -290,16 +291,18 @@ export function SettingsView({
                     </div>
                 </>
             ) : null}
-            <footer
-                className='app-version'
-                aria-label='Application information'
-            >
-                <strong>
-                    {APP_NAME} v{APP_VERSION}
-                </strong>
-                <span>{APP_DESCRIPTION}</span>
-                <small>{APP_BUILD_LABEL}</small>
-            </footer>
+            <LaunchRecorderPanel onMessage={onMessage}>
+                <footer
+                    className='app-version'
+                    aria-label='Application information'
+                >
+                    <strong>
+                        {APP_NAME} v{APP_VERSION}
+                    </strong>
+                    <span>{APP_DESCRIPTION}</span>
+                    <small>{APP_BUILD_LABEL}</small>
+                </footer>
+            </LaunchRecorderPanel>
             <Sheet
                 open={currencyOpen}
                 onOpenChange={setCurrencyOpen}
