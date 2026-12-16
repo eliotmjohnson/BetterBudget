@@ -258,134 +258,44 @@ otherwise run while hidden and appear half finished. On that launch a late inset
 therefore shows as the splash fading to white for a frame or two instead of a
 jump. Do not substitute a fixed inset such as 59 px on that launch: it moves the
 header whenever the phone's real inset differs. The script then reads the probe
-every frame. Once iOS reports the inset it reveals the page and removes the
-launch value, since with a saved value the two are equal and removing it moves
-nothing, and it saves the real one. It reveals the page 600 ms after the first
-frame regardless and stops polling 3 s after it. Landscape launches skip the
-fallback, since the top inset is 0 there. Hiding is limited to the first launch,
-because hiding on every launch shows a slow launch as a white pause each time.
-The folded iPhone Duo's 466 × 678 pt cover screen puts its status bar in an 84
-pt strip down the right edge and reports a top inset of 0, so the script also
-treats a side status bar as iOS having reported its insets: it reveals the page
-and drops any launch value at once, and records `betterBudgetSideInset` instead
-of a height. A device with that record uses the first-launch hold rather than a
-saved height, because a height saved on the unfolded screen in portrait (82 px)
-would otherwise pad the folded screen's header. On iOS 27.1 (and reportedly 27.3
-beta 2) the installed app draws under the strip and gets a right inset of 84, so
-the probe measures the side insets. On iOS 27.2 and 27.2.1 the page is 382 pt
-beside the strip with every inset 0 except the bottom, so the script also counts
-a phone-sized page (screen under 760 px) at least 44 px narrower than
-`screen.width` as a side status bar, ignoring an `innerWidth` of 0. Without
-that, a folded launch on 27.2 padded its header by the saved unfolded height for
-the full 3 s, or, with nothing saved, hid the page for 600 ms. On a 27.2 cold
-launch iOS also lays the page out at the full 466 pt first and narrows it to 382
-pt a moment later; a production recording showed one frame of the page at 466 pt
-(month title centered on the whole screen, the month-actions button under the
-strip) before it snapped narrower, because the 600 ms hold had already ended, or
-a side inset reported at full width had counted as settled. So when the script
-sees the narrower page it saves `screen.width` as `betterBudgetFencedScreen`,
-and a later launch on a screen of that width waits for the narrower page
-specifically: an inset alone does not reveal it, no launch value is applied, and
-the hold lasts up to 1.5 s instead of 600 ms. If the page never narrows within
-the 3 s poll, the record is removed, so an iOS that stops narrowing it (27.1
-behavior, reportedly 27.3) costs one 1.5 s hold and then launches as before.
-Keying on the screen width keeps the unfolded screen (669 pt) and other iPhones
-on the normal path. Until the record exists, a side status bar that shows up
-only as an inset reveals the page as before, but the script keeps polling,
-without hiding anything, until the page narrows or 3 s pass, so it still learns
-the narrower page. 6.13.10 stopped at that inset, and on the folded Duo iOS
-reports the inset at full width before it narrows the page, so the record was
-never written and every launch still snapped. 6.13.11 still snapped too, so the
-order iOS reports things in during those first frames is not known well enough
-for a script to time a reveal. While the record exists, the script therefore
-also sets `data-fence-launch` on `html` for the first 3 s, and `tokens.css`
-hides `body` (and pauses its animations) in any frame that matches
-`(display-mode: standalone) and (orientation: portrait) and (device-width: 466px) and (width: 466px)`:
-the Duo cover laid out at its full width. A media query is evaluated in the same
-frame as the layout it describes, so the full-width frame is never painted,
-whether it comes before, after, or between narrower ones. The 466 px is the Duo
-cover's `screen.width`; keep the CSS query and the script's `fullCover` query in
-step. A page still narrower a second after the script finishes, or a second
-after a `resize`, writes the record, and a page then at the cover's full width
-removes it. A narrower page seen only briefly does not write it, including on
-the script's first reading, which on 27.3 already finds the narrow page and
-finishes at once: a launch log from a folded Duo on iOS 27.3 showed the page at
-382 pt with no inset for its first frames, then at the full 466 pt with an 84 pt
-right inset from about 100 ms on, and recording that brief narrow page on every
-launch kept the record alive, so every launch hid its final, full-width layout
-for the whole 3 s. An iOS that keeps the page at 466 px now costs one launch
-hidden for up to 3 s, to drop a stale record. No other screen matches the query.
-Without a record, a launch on the Duo cover (`screen.width` 466) stays hidden
-until `islandSideScript` has marked `data-side-bar` and `innerWidth` has reached
-the full 466 px, for up to 600 ms. Launch logs from 27.3 show the inset and the
-466 px layout arriving together, 13 to 53 ms before the visual viewport (and
-`innerWidth`) grows from 382 px, so the mark alone can reveal the page early. A
-production recording of 6.14.2 on iOS 27.3 showed about 60 ms of the page at 466
-pt with no strip layout (month title centered on the whole screen, Month actions
-under the camera) before it moved beside the strip: the first narrow reading had
-counted as settled and revealed it. `islandSideScript` re-reads the insets every
-frame for the first 800 ms on that screen, because the inset can arrive without
-a `resize`. The first launch on an iOS that keeps the page at 382 pt (27.2)
-waits the full 600 ms and writes the record; later ones do not.
+every frame. Once iOS reports the inset it reveals the page, removes the launch
+value (equal to the real one, so nothing moves), and saves the real one.
+Landscape launches skip all of this, since the top inset is 0 there. Hiding is
+limited to the first launch, because hiding on every launch shows a slow launch
+as a white pause each time.
 
-Every launch limit, on every iPhone, counts from the first animation frame, not
-from when the head scripts run. A phone log from 6.14.7 (iOS 27.3) showed why:
-on slow loads the scripts ran at 4.3 s but iOS drew nothing until 6.4 to 8.4 s,
-and it reports its insets only about 50 ms after that first frame, so limits
-counted from the scripts had always expired and the page was revealed before its
-final layout. Replaying that sequence against 6.14.7 in a desktop browser
-reproduced the snap on both screens, the folded one only with no saved strip
-width. The same log covered the unfolded screen, where `screen.width` is still
-466: sideways the page is first laid out 867 px wide and then 951 with an 84 px
-side inset, and upright the top inset goes from 0 to 82. The hold therefore also
-runs there, in both orientations, until iOS reports an inset and `innerWidth`
-has reached the layout's width. A 6.14.8 log showed an unfolded upright launch
-laid out at the folded 466 px with no inset first, then at 669 px about 60 ms
-later. The saved strip width had marked `data-side-bar`, so that frame counted
-as settled and was shown. Since 6.14.9 only an inset iOS itself reports reveals
-the page on the Duo, folded or not. The 6.14.9 log then showed every launch,
-folded and unfolded, starting at 466 × 212 px, which matches
-`(orientation: landscape)`, so the portrait check skipped the hold entirely.
-Since 6.14.10 the starting size and orientation decide nothing on the Duo: every
-launch there is held until an inset is reported, `innerWidth` and `innerHeight`
-have reached the layout's size, and `data-side-bar` agrees with that inset. Do
-not add a condition on the starting size back. Other iPhones replayed the same
-way dropped the header when the top inset arrived, because the saved height had
-already been removed.
+The iPhone Duo is the exception: the script hides every launch there, folded or
+unfolded, in any orientation, and never uses a saved height. `screen.width` is
+466 on both of its screens, and no other iPhone reports that. iOS 27.3 starts
+the page at a size that says nothing about the real one, with no insets, then
+corrects it 40 to 100 ms later. Phone logs showed launches starting at 382 ×
+678, 466 × 678, 466 × 212 (which matches `(orientation: landscape)`), and 867 ×
+669, with unfolded launches starting at folded sizes. The real layouts are 466 ×
+678 with an 84 px right inset folded, 669 wide with an 82 px top inset unfolded
+upright, and 951 × 669 with an 84 px side inset unfolded sideways. The page is
+shown only when all three of these hold:
 
-The folded cover has a second guard, so its first layout is already the final
-one even without a hold. There, `islandSideScript` saves the cover's right inset
-as `betterBudgetCoverInset` (installed app, 466 px wide) and on later launches
-sets `--side-bar-cover` to it and marks `data-side-bar` at once while the page
-is 466 or 382 px wide. `tokens.css` turns that into `--side-bar-launch` only in
-a frame 466 px wide, and `--side-bar-inset` is the larger of it and the real
-inset, so the 382 px frames reserve nothing twice. The first launch after this
-has nothing saved. A touch while iOS reports no inset drops the saved value, so
-an iOS that stops reporting the strip gets the plain layout back; it is not
-dropped on a timer, because a page loaded early can wait long without an inset.
+- iOS has reported an inset.
+- `innerWidth` and `innerHeight` have reached the layout's size. The visual
+  viewport grows a few frames after the layout does.
+- `data-side-bar` agrees with that inset.
 
-`tokens.css` still hides `body` and pauses animations in any installed-app
-portrait frame 466 px wide whose `html` has neither `data-side-bar` nor
-`data-launched`, which `islandSideScript` sets a second after the page starts as
-the cap. That script also re-reads the insets for its first 800 ms on every
-screen. No other iPhone is 466 px wide. The first visible frame leaves the
-category list blank, because it uses `content-visibility: auto`.
+Do not add a condition on the starting size or orientation, and do not let a
+value saved on an earlier launch count as settled: 6.14.8 trusted the saved
+strip width and 6.14.9 the starting orientation, and both still snapped in
+production.
 
-`html` carries `suppressHydrationWarning` because the script writes its inline
-style before hydration.
+A hidden page is revealed 600 ms after the first frame regardless, and polling
+stops 3 s after it. Both count from the first animation frame, not from when the
+script runs. On slow loads a phone log showed the script running at 4.3 s and
+the first frame coming at 6.4 to 8.4 s, and iOS reports its insets only after
+that frame, so a limit counted from the script has always expired by then. iOS
+27.2, which keeps the folded page 382 px wide beside the strip with no inset,
+therefore waits the full 600 ms on every launch.
 
-### Launch recorder
-
-Temporary. Its first log found the Duo's launch snap, fixed in 6.14.8; it stays
-until that holds on the phone and the cause of the 4 s connection stalls in the
-same log is known, so it also logs the connection timings of slow requests.
-Holding the version footer in Settings for 0.7 s opens its controls. While
-switched on for a device, `launchRecorderScript` (`src/app/launch-recorder.ts`)
-logs each launch's sizes, insets, installed-app state, `html` attributes, page
-errors, and timings to that device's `localStorage`, never to the server and
-with no budget data. It keeps 12 launches and drops those without a snap first.
-It must stay the first head script, so it sees what the others change. Remove
-the script, its panel, its styles, and this section once both are settled.
+The first visible frame leaves the category list blank, because it uses
+`content-visibility: auto`. `html` carries `suppressHydrationWarning` because
+the script writes its inline style before hydration.
 
 ## Touch guards, scroll surface, and month slide
 

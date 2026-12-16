@@ -1051,10 +1051,7 @@
 }
 
 :root[data-side-bar='right'] {
-    --side-bar-inset: max(
-        env(safe-area-inset-right),
-        var(--side-bar-launch, 0px)
-    );
+    --side-bar-inset: env(safe-area-inset-right);
     --side-bar-nudge: 6px;
     --side-bar-axis: calc(
         max(

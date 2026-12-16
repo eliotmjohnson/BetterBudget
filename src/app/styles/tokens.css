@@ -61,29 +61,6 @@ html[data-safe-area-pending] ::before,
 html[data-safe-area-pending] ::after {
     animation-play-state: paused !important;
 }
-@media (display-mode: standalone) and (orientation: portrait) and (device-width: 466px) and (width: 466px) {
-    html[data-fence-launch] body {
-        visibility: hidden;
-    }
-    html[data-fence-launch] *,
-    html[data-fence-launch] ::before,
-    html[data-fence-launch] ::after {
-        animation-play-state: paused !important;
-    }
-}
-@media (display-mode: standalone) and (orientation: portrait) and (width: 466px) {
-    :root {
-        --side-bar-launch: var(--side-bar-cover, 0px);
-    }
-    html:not([data-side-bar], [data-launched]) body {
-        visibility: hidden;
-    }
-    html:not([data-side-bar], [data-launched]) *,
-    html:not([data-side-bar], [data-launched]) ::before,
-    html:not([data-side-bar], [data-launched]) ::after {
-        animation-play-state: paused !important;
-    }
-}
 
 @supports (corner-shape: round) {
     *,
