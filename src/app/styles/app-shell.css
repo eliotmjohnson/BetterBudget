@@ -286,11 +286,10 @@ html[data-page-held]
     padding: 14px;
     border: 1px solid rgb(226 230 236 / 88%);
     border-radius: calc(20px * var(--corner-radius-scale));
-    background: rgb(255 255 255 / 94%);
+    background: #fff;
     box-shadow:
         0 20px 52px rgb(28 39 58 / 18%),
         0 4px 12px rgb(28 39 58 / 8%);
-    backdrop-filter: blur(24px) saturate(145%);
     transform: translateX(-50%);
     transform-origin: top center;
 }
@@ -449,7 +448,8 @@ textarea:focus-visible {
     bottom: calc(var(--bottom-nav-height) + 14px);
     width: 56px;
     height: 56px;
-    display: none;
+    display: grid;
+    visibility: hidden;
     place-items: center;
     padding: 0;
     border: 0;

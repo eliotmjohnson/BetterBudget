@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 
-function subscribeSideBar(onChange: () => void) {
+/** Calls `onChange` whenever the side bar comes or goes. */
+export function subscribeSideBar(onChange: () => void) {
     const observer = new MutationObserver(onChange);
 
     observer.observe(document.documentElement, {

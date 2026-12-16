@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, type RefObject } from 'react';
+import { haltScroll } from '@/components/ui/halt-scroll';
 import type { MonthKey } from '@/domain/money';
 import type { AppView } from './app-shell';
 import {
@@ -20,6 +21,7 @@ const navigation = {
 
 export function beginArrowMonthChange(monthKey: MonthKey) {
     navigation.fromArrow = true;
+    haltScroll(document.querySelector<HTMLElement>('.app-content'));
     captureOutgoingPage(monthKey);
 }
 

@@ -155,6 +155,8 @@ are unchanged.
   browser's memory; **New chat** or a reload starts over, and nothing is stored
   on the server.
 
+- Remembers where you leave him separately for the folded iPhone Duo, the phone
+  layout, and the wide layout (computer, large iPad, or a phone on its side).
 - Can be turned off per device with the **Better Buddy** switch in Settings,
   stored in the `better-budget-assistant-v1` cookie like the default amount
   view. It is on by default wherever the server has a key.

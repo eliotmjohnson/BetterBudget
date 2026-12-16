@@ -156,6 +156,18 @@ function holdPages() {
     };
 }
 
+/**
+ * Scrolls the copy to where the page was. A page left mid-bounce was past the
+ * end a copy can scroll to, so the rest is made up by moving the copy itself.
+ */
+function restoreScroll(content: HTMLElement, scrollTop: number) {
+    content.scrollTop = scrollTop;
+
+    const beyond = scrollTop - content.scrollTop;
+
+    if (Math.abs(beyond) >= 1) content.style.translate = `0 ${-beyond}px`;
+}
+
 export function discardOutgoingPage() {
     capture = null;
 }
@@ -201,7 +213,7 @@ export function playOutgoingPage(motion: OutgoingMotion, source: string) {
     });
     document.body.append(layer);
 
-    pending.content.scrollTop = pending.scrollTop;
+    restoreScroll(pending.content, pending.scrollTop);
     activeLayer = layer;
     releasePages = holdPages();
     cleanupTimer = window.setTimeout(finish, CLEANUP_MS);

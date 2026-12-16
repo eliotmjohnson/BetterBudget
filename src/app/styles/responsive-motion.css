@@ -114,7 +114,7 @@
 
 @media (max-width: 759.98px) {
     .floating-add-button {
-        display: grid;
+        visibility: visible;
     }
     .screen--floating-add {
         padding-bottom: calc(var(--bottom-nav-height) + 86px);
@@ -244,7 +244,7 @@
         padding: 24px 26px 48px;
     }
     .bottom-nav {
-        display: none;
+        visibility: hidden;
     }
     .budget-layout {
         max-width: 1040px;
@@ -1015,10 +1015,10 @@
         transform: scale(1, 1);
     }
     28% {
-        transform: scale(1.24, 0.88);
+        transform: scale(var(--lens-swell));
     }
     62% {
-        transform: scale(0.97, 1.04);
+        transform: scale(var(--lens-rebound));
     }
     100% {
         transform: scale(1, 1);
@@ -1055,21 +1055,6 @@
         transform: rotate(360deg);
     }
 }
-@keyframes bottom-nav-lens-stretch-vertical {
-    0% {
-        transform: scale(1, 1);
-    }
-    28% {
-        transform: scale(0.88, 1.24);
-    }
-    62% {
-        transform: scale(1.04, 0.97);
-    }
-    100% {
-        transform: scale(1, 1);
-    }
-}
-
 :root[data-side-bar='right'] {
     --side-bar-inset: env(safe-area-inset-right);
     --side-bar-nudge: 6px;
@@ -1229,13 +1214,17 @@
     height: var(--side-bar-button);
 }
 .floating-add-button[data-strip-only] {
-    display: none;
+    visibility: hidden;
 }
 :root[data-side-bar='right'] .floating-add-button[data-strip-only] {
-    display: grid;
+    visibility: visible;
+}
+.side-strip-button {
+    position: fixed;
+    visibility: hidden;
 }
 :root[data-side-bar='right'] .side-strip-button {
-    position: fixed;
+    visibility: visible;
     z-index: 35;
     right: var(--side-bar-button-right);
     bottom: var(--side-bar-accessory-bottom);
@@ -1251,10 +1240,10 @@
         bottom var(--side-bar-slot-ease),
         transform 160ms ease;
 }
-:root[data-side-bar='right'] .side-strip-button[data-visible='true'] {
+.side-strip-button[data-visible='true'] {
     animation: floating-add-button-enter 720ms var(--floating-add-spring) both;
 }
-:root[data-side-bar='right'] .side-strip-button[data-visible='false'] {
+.side-strip-button[data-visible='false'] {
     pointer-events: none;
     animation: floating-add-button-leave 220ms cubic-bezier(0.55, 0, 0.8, 0.3)
         forwards;
@@ -1426,7 +1415,12 @@
     display: none;
 }
 :root[data-side-bar='right'] .bottom-nav-lens-glass[data-moving='true'] {
-    animation-name: bottom-nav-lens-stretch-vertical;
+    --lens-swell: 0.88, 1.24;
+    --lens-rebound: 1.04, 0.97;
+}
+:root[data-layout-switching]
+    :is(.bottom-nav-lens, .floating-add-button, .side-strip-button, .screen) {
+    transition: none !important;
 }
 :root[data-side-bar='right'] .bottom-nav .nav-item > span {
     position: absolute;

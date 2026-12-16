@@ -27,6 +27,7 @@ import {
     HolidayHeadline,
     HolidayTrim
 } from '@/components/holiday/holiday-slot';
+import { haltScroll, trackScrollSpeed } from '@/components/ui/halt-scroll';
 import {
     scrollToTop,
     scrollToTopOnHeaderTap
@@ -106,6 +107,7 @@ export function AppShell({
 
     usePageTransition(contentRef, contentView, monthKey);
     useEffect(() => () => cancelTabChangeRef.current?.(), []);
+    useEffect(trackScrollSpeed, []);
 
     const monthHref = (month: MonthKey) => `${path}?month=${month}`;
     const navigate = (
@@ -124,6 +126,7 @@ export function AppShell({
         event.preventDefault();
         cancelTabChangeRef.current?.();
         if (nextView !== view) {
+            haltScroll(contentRef.current);
             cancelTabChangeRef.current = afterNextPaint(() => {
                 beginTabChange(view);
                 onViewChange(nextView);

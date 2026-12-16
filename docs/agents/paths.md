@@ -164,9 +164,10 @@ moved, renamed, or takes on a new responsibility.
   and `budget-view-helpers.ts` are the other cross-view primitives.
 - `src/components/assistant/` — `assistant-launcher.tsx` is the draggable
   floating button, rendered through `AppShell`'s `floating` slot so it sits
-  outside the animated page content, `launcher-throw.ts` its release-velocity
-  projection and settle spring, `buddy-protest.tsx` the fall and speech bubble
-  after a hard throw, `buddy-ship.tsx` the spaceship that beams him away (art in
+  outside the animated page content, `launcher-position.ts` his saved spot for
+  each layout, `launcher-throw.ts` its release-velocity projection and settle
+  spring, `buddy-protest.tsx` the fall and speech bubble after a hard throw,
+  `buddy-ship.tsx` the spaceship that beams him away (art in
   `better-buddy-ship.png` and `better-buddy-ship-beam.png`, styles in
   `src/app/styles/assistant-ship.css`), `better-buddy.png` the transparent 256
   px robot icon cut from the approved artwork, `better-buddy-figure.tsx` the

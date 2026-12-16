@@ -6,10 +6,16 @@ const PARK_OFFSET_PX = 10000;
 const KEYBOARD_SETTLE_MS = 150;
 const PARK_LIMIT_MS = 1200;
 let quietFocus: StillField | null = null;
+let unrevealedFocus: StillField | null = null;
 
 /** Whether `field` is taking focus through `focusStill` right now. */
 export function isQuietFocus(field: StillField) {
     return quietFocus === field;
+}
+
+/** Whether `field` is being focused by a caller that scrolls the page itself. */
+export function isUnrevealedFocus(field: StillField) {
+    return unrevealedFocus === field;
 }
 
 /**
@@ -47,11 +53,15 @@ function parkWhileKeyboardOpens(field: StillField) {
 /**
  * Focuses `field` so iOS does not scroll the page to it: with `preventScroll`,
  * marked so `veilNativeFocus` leaves it alone, and, with `park` while the
- * keyboard is still down, parked off-screen while the keyboard opens.
+ * keyboard is still down, parked off-screen while the keyboard opens. `reveal`
+ * false leaves out the scroll that clears the keyboard, for a caller already
+ * scrolling the page somewhere the field is in view.
  */
-export function focusStill(field: StillField, park: boolean) {
+export function focusStill(field: StillField, park: boolean, reveal = true) {
     if (park) parkWhileKeyboardOpens(field);
     quietFocus = field;
+    unrevealedFocus = reveal ? null : field;
     field.focus({ preventScroll: true });
     quietFocus = null;
+    unrevealedFocus = null;
 }

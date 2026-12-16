@@ -38,6 +38,8 @@ const exitOvershoot = 64;
 const translateY = (distance: number) => `translate3d(0, ${distance}px, 0)`;
 const DRAG_CARET_PX = 4;
 const CARET_HIDDEN = 'data-caret-hidden';
+const visibleOpenerFocus =
+    ":focus-visible:not([data-sheet-restored-focus='true'])";
 
 function renderedOffset(content: HTMLElement) {
     return new DOMMatrixReadOnly(getComputedStyle(content).transform).m42;
@@ -405,7 +407,7 @@ export function Sheet({
                             restoreFocusVisible ??
                             (
                                 restoreFocusRef?.current ?? openerRef.current
-                            )?.matches(':focus-visible') ??
+                            )?.matches(visibleOpenerFocus) ??
                             true;
                         event.preventDefault();
                         const field = contentRef.current?.querySelector(

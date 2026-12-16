@@ -134,13 +134,23 @@ export const viewportFloorScript = `(() => {
  * updates the insets: Safari on the folded Duo, rotated back to portrait,
  * otherwise kept landscape's right inset and the side bar. A launch is re-read
  * the same way from its first frame, because the inset can arrive after the
- * page starts.
+ * page starts. While the side bar comes or goes, `html` also carries
+ * `data-layout-switching` until two frames have been drawn, so controls that
+ * move with it take their new place at once instead of animating there.
  */
 export const islandSideScript = `(() => {
     const root = document.documentElement;
     const probe = document.createElement('div');
 
     probe.style.cssText = 'position:fixed;top:0;width:env(safe-area-inset-right);height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+    let switchFrame = 0;
+    const holdSwitch = () => {
+        cancelAnimationFrame(switchFrame);
+        root.setAttribute('data-layout-switching', '');
+        switchFrame = requestAnimationFrame(() => {
+            switchFrame = requestAnimationFrame(() => root.removeAttribute('data-layout-switching'));
+        });
+    };
     const mark = () => {
         const angle = screen.orientation ? screen.orientation.angle : Number(window.orientation) || 0;
 
@@ -152,6 +162,7 @@ export const islandSideScript = `(() => {
         const inset = innerWidth < 760 && box.width >= 44 && box.width > box.height;
 
         root.setAttribute('data-island', angle === 90 ? 'left' : angle === 270 || angle === -90 ? 'right' : 'top');
+        if (inset !== root.hasAttribute('data-side-bar')) holdSwitch();
         if (inset) root.setAttribute('data-side-bar', 'right');
         else root.removeAttribute('data-side-bar');
     };

@@ -198,7 +198,7 @@
         buddy-float 3.6s ease-in-out infinite,
         buddy-spin 10s infinite;
 }
-.assistant-launcher:focus-visible {
+.assistant-launcher:focus-visible:not([data-sheet-restored-focus='true']) {
     outline: 3px solid rgb(var(--blue-rgb) / 28%);
     outline-offset: 3px;
 }

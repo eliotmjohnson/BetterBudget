@@ -53,6 +53,21 @@ the glass clear. `--bottom-nav-height` is the capsule's full footprint including
 its bottom offset; content padding, scroll padding, the toast offset, and drag
 edge auto-scroll all derive from it or from the nav's measured top.
 
+From 760 px the bar and the floating add button are hidden with `visibility`,
+never `display: none`, and a strip button that has appeared stays mounted while
+the side bar is away. A page that passes through a wide size and back, as the
+folded Duo appears to do (inferred, not recorded) on returning from another app,
+would otherwise render them anew: the bar slid up again, and a hidden plus
+flashed at full strength before replaying its exit. `useScrolledPast` keeps its
+last answer while the layout hides its target for the same reason.
+
+The side bar can also go and come back in the same trip. The lens's stretch is
+one keyframe animation whose axis comes from `--lens-swell` and
+`--lens-rebound`, because a separate vertical animation replayed on each switch,
+and `islandSideScript` marks `html` with `data-layout-switching` for two frames,
+which stops the lens, the plus, and the strip buttons from easing between their
+two layouts.
+
 ### Capsule ends
 
 Where `corner-shape` is native, the bar and lens ends are smoothed rather than
@@ -264,7 +279,10 @@ block is the sticky `.mobile-header` and `top: 100%` lands on that header's
 bottom border on every viewport, whatever the safe-area inset makes the header's
 height. An offset from the picker button instead left it floating a few pixels
 below the header. Do not make the shell, the month switcher, or anything between
-them and the header positioned.
+them and the header positioned. Its fill is solid white with no
+`backdrop-filter`: 6.15.0 put `corner-shape` on the same element as its blur,
+the pairing that cost the tab bar its frost on an iPhone, and the panel was
+reported partly see-through.
 
 A press outside the open picker only dismisses it: the press's `pointerdown` is
 prevented and `swallowDismissingClick` in `month-picker.tsx` swallows the click
@@ -436,6 +454,15 @@ leave together. A tab left while still entering fades from the opacity it had
 reached. Browser back and forward, leaving from Organize, and Reduce Motion play
 no exit.
 
+A page still coasting from a flick is stopped as the tab or month arrow is
+tapped (`halt-scroll.ts`), because it otherwise moved on while the next page was
+being built and the copy then snapped it back, by about 63 px in a Simulator
+recording. `overflow-y: hidden` for 300 ms ends the coast. The page is stopped
+32 ms of travel past its `scrollTop`, because iOS draws a coasting page about
+two frames ahead of what a script reads; stopping at `scrollTop` itself still
+snapped back 17 to 34 px. A page left mid-bounce is not stopped: the copy cannot
+scroll past its end, so `restoreScroll` moves the copy by the difference.
+
 ## Landscape phones
 
 ### Island side
@@ -596,9 +623,12 @@ Under `:root[data-side-bar='right']` at the end of `responsive-motion.css`,
   up out of the tab bar.
 - **Strip buttons.** `StripButton` (`strip-button.tsx`) portals a glass button
   into the strip 60 px above the plus's spot (`--side-bar-accessory-bottom`)
-  only while `useSideBar` is true, and pops in and out like the plus.
-  Transactions' is a search button that focuses the search field with
-  `focusStill` and scrolls up to it, hidden in Recently deleted. It appears only
+  shown only while `useSideBar` is true, and pops in and out like the plus.
+  Transactions' is a search button, hidden in Recently deleted, that focuses the
+  search field with `focusStill` and always scrolls to the top of the page, at
+  the user's direction: the field's own reveal is left out (`reveal` false),
+  because the page was reported overshooting into blank space and a second
+  scroll landing mid-glide is the likely cause (not reproduced). It appears only
   once the search field is fully out of view, at the user's direction, rather
   than with the plus. Income's Add source plus is a `FloatingAddButton` with
   `stripOnly`, which hides it outside the side bar.
@@ -666,9 +696,9 @@ Under `:root[data-side-bar='right']` at the end of `responsive-motion.css`,
   lens; it was 62 pt wide with 56 pt tabs until the user found it large. Tabs
   show icons only, with their labels visually hidden but still read, as the
   cover's own strip buttons do. The lens moves by `--bottom-nav-index` on the Y
-  axis and stretches vertically (`bottom-nav-lens-stretch-vertical`). The bar
-  enters by sliding in from the right, through `--bottom-nav-hidden-x` (0
-  elsewhere) beside `--bottom-nav-hidden-offset`. `--bottom-nav-height` drops to
+  axis and stretches vertically (`--lens-swell`). The bar enters by sliding in
+  from the right, through `--bottom-nav-hidden-x` (0 elsewhere) beside
+  `--bottom-nav-hidden-offset`. `--bottom-nav-height` drops to
   `--bottom-nav-offset`, since nothing sits across the bottom any more, which
   pulls in content padding, scroll padding, the toast, and Better Buddy's bottom
   reserve. A drag's edge auto-scroll measures from the list's own bottom instead

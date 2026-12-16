@@ -165,9 +165,14 @@ hidden until the browser is idle after hydration plus 600 ms, then flies in from
 its edge with a slight overshoot using the individual `translate` and `rotate`
 properties, which leaves `transform` free for dragging and the drop settle. The
 global reduced-motion rule reduces the float and the flight to their end states.
-The side and height are stored per browser as `betterBudgetAssistantPosition`
-(`side:fraction-of-viewport-height`), and CSS clamps the resting height
-(`--assistant-launcher-top`, then applied as a `bottom` offset,
+The side and height (`side:fraction-of-viewport-height`) are stored per browser
+and per layout, at the user's direction, by `launcher-position.ts`: `strip` (the
+folded iPhone Duo's side bar), `phone` (below 760 px), and `wide` (from 760 px,
+so desktop, a large iPad, and a phone or unfolded Duo on its side), each under
+`betterBudgetAssistantPosition:<layout>`. He moves to a layout's own spot as
+soon as that layout applies. A layout he has not been moved in falls back to the
+unsuffixed key, the one spot all layouts shared before 6.16.0. CSS clamps the
+resting height (`--assistant-launcher-top`, then applied as a `bottom` offset,
 `--viewport-height` minus that top minus his size, so he is anchored from the
 bottom edge like the bottom navigation; anchored by `top`, he alone dropped
 about 40 px in the frame before iOS shifted the page for a focused field that

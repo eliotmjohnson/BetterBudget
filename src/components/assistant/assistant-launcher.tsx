@@ -10,11 +10,18 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import type { MonthKey } from '@/domain/money';
-import { isSideBar } from '@/components/ui/side-bar';
 import { AssistantSheet } from './assistant-sheet';
 import { BetterBuddyFigure, resyncFloorShadow } from './better-buddy-figure';
 import { BuddyProtestBubble, useBuddyProtest } from './buddy-protest';
 import { BuddyShip, useBuddyShip } from './buddy-ship';
+import {
+    DEFAULT_POSITION,
+    parsePosition,
+    readPosition,
+    subscribePosition,
+    writePosition,
+    type Side
+} from './launcher-position';
 import {
     createThrowTracks,
     projectThrow,
@@ -26,69 +33,9 @@ import {
 } from './launcher-throw';
 import { useAssistant } from './use-assistant';
 
-type Side = 'left' | 'right';
-
-const STORAGE_KEY = 'betterBudgetAssistantPosition';
-const CHANGE_EVENT = 'better-budget-assistant-position';
-const DEFAULT_FRACTION = 1;
-const DEFAULT_POSITION = `left:${DEFAULT_FRACTION}`;
 const DRAG_THRESHOLD_PX = 8;
 const SWALLOW_CLICK_MS = 600;
 const ARRIVAL_DELAY_MS = 600;
-let memoryPosition: string | null = null;
-
-/** Docked in the side strip on the folded iPhone Duo, else bottom left. */
-function defaultPosition() {
-    return isSideBar() ? `right:${DEFAULT_FRACTION}` : DEFAULT_POSITION;
-}
-
-function readPosition(): string {
-    if (memoryPosition) return memoryPosition;
-    try {
-        return window.localStorage.getItem(STORAGE_KEY) ?? defaultPosition();
-    } catch {
-        return defaultPosition();
-    }
-}
-
-function persistPosition(value: string) {
-    try {
-        window.localStorage.setItem(STORAGE_KEY, value);
-
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-function writePosition(side: Side, fraction: number) {
-    memoryPosition = `${side}:${fraction.toFixed(3)}`;
-    persistPosition(memoryPosition);
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-}
-
-function subscribePosition(onChange: () => void) {
-    window.addEventListener('storage', onChange);
-    window.addEventListener(CHANGE_EVENT, onChange);
-
-    return () => {
-        window.removeEventListener('storage', onChange);
-        window.removeEventListener(CHANGE_EVENT, onChange);
-    };
-}
-
-function parsePosition(raw: string): { side: Side; fraction: number } {
-    const [side, value] = raw.split(':');
-    const fraction = Number(value);
-
-    return {
-        side: side === 'right' ? 'right' : 'left',
-        fraction:
-            Number.isFinite(fraction) && fraction >= 0 && fraction <= 1
-                ? fraction
-                : DEFAULT_FRACTION
-    };
-}
 
 /**
  * Swallows the click a browser synthesizes after a drag, wherever it lands,

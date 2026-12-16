@@ -6,7 +6,8 @@ import { useSideBar } from '@/components/ui/side-bar';
 
 /**
  * A glass button in the folded iPhone Duo's side strip, above the floating
- * plus. It pops in while `visible` and renders nothing without the side bar.
+ * plus. It pops in while `visible`. Once shown it stays mounted, hidden while the
+ * side bar is away, so the side bar's return replays no animation.
  */
 export function StripButton({
     visible,
@@ -23,7 +24,7 @@ export function StripButton({
     const [arrived, setArrived] = useState(false);
 
     if (sideBar && visible && !arrived) setArrived(true);
-    if (!sideBar || !arrived) return null;
+    if (!arrived) return null;
 
     return createPortal(
         <button
@@ -31,7 +32,7 @@ export function StripButton({
             type='button'
             aria-label={label}
             data-visible={visible ? 'true' : 'false'}
-            inert={!visible}
+            inert={!visible || !sideBar}
             onClick={onPress}
         >
             {children}

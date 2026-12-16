@@ -6,7 +6,8 @@ import { type RefObject, useEffect, useState } from 'react';
  * Reports whether the target has scrolled fully above the top of its
  * `.app-content` scroller: past the scroller's top padding plus `coveredTop`,
  * the height of anything docked over the content there. False until measured
- * and whenever the target is on screen or below it. Pass `mounted` as false
+ * and whenever the target is on screen or below it. A target the layout hides
+ * keeps its last answer. Pass `mounted` as false
  * while the target is not rendered, so it is observed once it appears.
  */
 export function useScrolledPast(
@@ -31,7 +32,8 @@ export function useScrolledPast(
             coveredTop;
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (!entry?.rootBounds) return;
+                if (!entry?.rootBounds || !entry.boundingClientRect.height)
+                    return;
                 setPast(
                     !entry.isIntersecting &&
                         entry.boundingClientRect.bottom <= entry.rootBounds.top

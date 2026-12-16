@@ -359,7 +359,7 @@ export function moveDrag<T>(
                 ? document.querySelector<HTMLElement>('.bottom-nav')
                 : null;
         const bottomNavTop =
-            bottomNav && getComputedStyle(bottomNav).display !== 'none'
+            bottomNav && getComputedStyle(bottomNav).visibility === 'visible'
                 ? bottomNav.getBoundingClientRect().top
                 : rect.bottom;
         const topEdge = rect.top + 100;

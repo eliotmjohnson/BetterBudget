@@ -316,7 +316,10 @@ still happens inside that tap, the only time iOS raises the keyboard for a
 programmatic `focus()`; an opener that defers setting `open` (a timer, a frame,
 an await) gets a focused field with no keyboard. When a pointer-opened sheet
 closes, restore focus without a visible ring; keyboard-opened sheets must
-preserve visible keyboard focus on restoration. Focus returns to
+preserve visible keyboard focus on restoration. An opener still carrying
+`data-sheet-restored-focus` counts as pointer-opened, since any key press clears
+it, and an opener whose own `:focus-visible` rule loads after `settings.css`
+(Better Buddy's launcher) must exclude that attribute. Focus returns to
 `restoreFocusRef` when the caller passes one, and otherwise to whatever had
 focus as the sheet opened (`focusOpener` in `sheet.tsx`), unless that was a text
 field, which could raise the on-screen keyboard again, or has since left the

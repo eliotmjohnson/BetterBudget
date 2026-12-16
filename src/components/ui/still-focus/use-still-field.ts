@@ -8,7 +8,7 @@ import { markStillField, unmarkStillField } from './adjusted-tap';
 import type { StillField } from './field';
 import { holdViewportWhileFocused } from './hold-viewport';
 import { fadeAcrossKeyboardSwap } from './keyboard-swap';
-import { focusStill } from './park';
+import { focusStill, isUnrevealedFocus } from './park';
 import { pinPageWhileFocused } from './pin';
 import { revealAboveKeyboard } from './reveal';
 import { stillScroller } from './scroller';
@@ -93,7 +93,7 @@ export function useStillField<T extends StillField>({
             fadeAcrossKeyboardSwap(field, event.relatedTarget);
             pinPageWhileFocused(field);
             holdViewportWhileFocused(field);
-            if (reveal)
+            if (reveal && !isUnrevealedFocus(field))
                 revealAboveKeyboard(field, stillScroller(field), calculator);
             onFocus?.(event);
         }
