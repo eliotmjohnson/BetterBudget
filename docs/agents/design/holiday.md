@@ -3,6 +3,9 @@
 Read this before changing a seasonal theme, its decorations, or the Settings
 switch, or before adding a holiday.
 
+Holiday mode is the name for the whole feature in code and docs. People only see
+each theme's own name: Halloween mode or Christmas mode.
+
 ## Rules
 
 - A theme decorates and never changes what the app does. Decorations are hidden
@@ -18,10 +21,11 @@ switch, or before adding a holiday.
 ## Season and preference
 
 `holidaySeason` in `src/domain/holiday.ts` turns a date in `America/Chicago`
-into the holiday in season, from one table of start and end days. Christmas runs
-from November 1 through January 1, and January 1 belongs to the season that
-started the year before. The Settings **Seasonal** section exists only while a
-holiday is in season, and takes its title, description, and icon from the theme.
+into the holiday in season, from one table of start and end days. Halloween runs
+from October 1 through October 31. Christmas runs from November 1 through
+January 1, and January 1 belongs to the season that started the year before. The
+Settings **Seasonal** section exists only while a holiday is in season, and
+takes its title, description, and icon from the theme.
 
 The choice is per device, in the `better-budget-holiday-v1` cookie. It holds the
 season's key, such as `christmas-2026`, rather than "on", so a theme ends by
@@ -44,7 +48,8 @@ view.
 
 `base.css` is shared by every holiday: which surfaces take the tint, the list
 cards, where the backdrop and trim sit and how the trim follows the header, the
-headline, the celebration layer, and the sheet edge.
+headline, the celebration layer, the fall of its pieces (`falling-pieces.ts`
+holds their paths), and the sheet edge.
 
 ## Theme
 
@@ -53,20 +58,44 @@ must reach portaled sheets, menus, toasts, or the outgoing copy of a month slide
 key off `:root:has(.app-frame[data-holiday])`; the sign-in page and app icon
 never change.
 
-- Blue becomes evergreen through the `--blue*` tokens. Translucent brand blue is
-  written `rgb(var(--blue-rgb) / x%)`, never as a literal, so it follows.
+- Blue becomes evergreen for Christmas and deep purple for Halloween through the
+  `--blue*` tokens. Translucent brand blue is written
+  `rgb(var(--blue-rgb) / x%)`, never as a literal, so it follows.
 - Pale blue tints are literals in their own files, and `base.css` lists each
-  selector that needs a green one. Add a new tinted surface there too.
+  selector that needs the holiday's tint. Add a new tinted surface there too.
 - Colors that carry money meaning stay: Over budget red, income green, and each
-  category's tone. Planned is dark gold, because evergreen beside the green
-  Available was hard to tell apart.
-- The page background is frosted so white snow shows. The header stays white,
-  which leaves the iOS status bar area alone.
+  category's tone. Planned is dark gold at Christmas, because evergreen beside
+  the green Available was hard to tell apart; Halloween keeps it purple.
+- The page background is frosted at Christmas, so white snow shows, and pale
+  lavender at Halloween, whose hills and house stay light enough for the section
+  labels that scroll over them. The header stays white, which leaves the iOS
+  status bar area alone.
 - The budget, transaction, and income lists become white cards, because their
-  opaque rows would otherwise read as strips over the snow. Their overflow is
-  `clip`, not `hidden`, so they never become scroll containers.
+  opaque rows would otherwise read as strips over the backdrop. Their overflow
+  is `clip`, not `hidden`, so they never become scroll containers.
 
-## Decorations
+## Header scenes
+
+`HolidayHeaderScene` draws `TopBarScene` in the main top bar and
+`PageHeaderScene` in a slide-in page's header, from each holiday's
+`header-scenes.tsx`. Both stand on the header's bottom edge, behind its text and
+buttons, and are still images.
+
+- A slide-in page's scene moves up by the collapse distance, on the same scroll
+  timeline as the trim, or from `--navigation-detail-header-collapse-y` while
+  script drives the motion, as in a rename. What stands within 44 px of the
+  ground therefore stays in the collapsed bar, and anything higher slides off
+  the top. The scroll-driven rule sets `--holiday-header-collapse: 0` as its
+  resting value, because a page too short to scroll has no active timeline and
+  would otherwise show its scene already collapsed.
+- The header background stays white. The hill is darker than the page below it
+  and dips in the middle, so the countdown stays on white.
+- Characters are solid so the hill does not show through them, except the ghost
+  and the snowman, which are slightly see-through.
+- `PineTree` takes a `snowOutline` here, because white snow vanishes on the
+  white header.
+
+## Christmas decorations
 
 Christmas is inline SVG and CSS in `src/components/holiday/christmas/`.
 
@@ -106,3 +135,29 @@ Christmas is inline SVG and CSS in `src/components/holiday/christmas/`.
 
 Reduce Motion holds the snow still, keeps every bulb lit, and hides the sleigh
 and the celebration.
+
+## Halloween decorations
+
+Halloween is inline SVG and CSS in `src/components/holiday/halloween/`, and its
+tone is cute rather than frightening. It fills the same slots as Christmas, so
+the placement and motion rules above hold for it too.
+
+- **Backdrop** (`backdrop.tsx`): two tiled layers of drifting leaves around a
+  moon, a small house, and hills. The two ghosts are separate elements rather
+  than part of the hills' SVG, so bobbing moves a layer and never redraws it.
+- **Pumpkin patch** (`pumpkins.tsx`): one jack-o'-lantern for each day of
+  October, up to 31.
+- **Bunting** (`bunting.tsx`): pumpkins, ghosts, and candy corn. The base string
+  draws all of them unlit, and one lit layer for each kind fades over it in
+  turn.
+- **Summary cards** have a cobweb in the top corner. Budget's arc is candy corn,
+  and faint bats cross behind it for 9 s of every 45 s.
+- **Witch hats** sit on the logo and on Better Buddy, who also wears a cape. A
+  cauldron replaces his spaceship's hull.
+- **Celebration**: falling candy, when left to budget reaches zero and when the
+  app opens on October 31.
+- **Pull to refresh** shows a pumpkin, and three ghosts peek over each sheet's
+  top edge.
+
+Reduce Motion holds the leaves and ghosts still, keeps the bunting lit, and
+hides the bats and the celebration.

@@ -175,11 +175,17 @@ The implemented product supports:
   amount reads as money added, `+$X` in green, and the summary card, rail, and
   desktop bar label it Added instead of Spent (`spentView` in
   `src/components/shared/budget-view-helpers.ts`).
-- From November 1 through January 1, Settings offers Holiday mode, a per-device
-  Christmas theme with evergreen accents, snow, trees, string lights, Santa's
-  sleigh, Santa hats, a countdown to Christmas, a present under the tree for
-  each day of December, and a flurry when left to budget reaches zero. It ends
-  by itself on January 2 and starts off again the next November.
+- From October 1 through October 31, Settings offers Halloween mode, a
+  per-device theme with purple accents, drifting leaves, ghosts, glowing
+  bunting, witch hats, a countdown to Halloween, a jack-o'-lantern for each day
+  of October, and falling candy when left to budget reaches zero. It ends by
+  itself on November 1 and starts off again the next October.
+- From November 1 through January 1, Settings offers Christmas mode, a
+  per-device Christmas theme with evergreen accents, snow, trees, string lights,
+  Santa's sleigh, Santa hats, a countdown to Christmas, a present under the tree
+  for each day of December, and a flurry when left to budget reaches zero. It
+  ends by itself on January 2 and starts off again the next November. Both
+  themes also draw a small scene in the main top bar and slide-in page headers.
 - The Settings Data section exports the whole household budget as one
   `better-budget-backup` JSON file (every month, category and item definition
   including archived ones, plan, carryover setting, income plan and receipt,

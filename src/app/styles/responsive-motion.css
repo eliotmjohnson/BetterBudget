@@ -233,6 +233,7 @@
         grid-row: 1;
         width: auto;
         grid-template-columns: 44px auto 44px;
+        padding-inline: 0;
     }
     .month-picker-control {
         min-width: 140px;

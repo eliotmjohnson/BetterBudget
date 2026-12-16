@@ -65,6 +65,26 @@ export function HolidayTrim() {
     ) : null;
 }
 
+/**
+ * Artwork behind a header's own content, standing on its bottom edge. A
+ * slide-in page's scene rides up with that edge as the header collapses.
+ */
+export function HolidayHeaderScene({
+    name
+}: {
+    name: 'TopBarScene' | 'PageHeaderScene';
+}) {
+    return useHoliday()?.theme.slots[name] ? (
+        <div
+            className='holiday-header-scene'
+            data-scene={name === 'TopBarScene' ? 'top-bar' : 'page'}
+            aria-hidden='true'
+        >
+            <HolidaySlot name={name} />
+        </div>
+    ) : null;
+}
+
 /** The holiday's line under the month in the header. */
 export function HolidayHeadline() {
     const holiday = useHoliday();

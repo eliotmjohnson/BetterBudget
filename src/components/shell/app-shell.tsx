@@ -24,6 +24,7 @@ import { HolidayArrival } from '@/components/holiday/holiday-celebration';
 import { useHoliday } from '@/components/holiday/holiday-context';
 import {
     HolidayBackdrop,
+    HolidayHeaderScene,
     HolidayHeadline,
     HolidayTrim
 } from '@/components/holiday/holiday-slot';
@@ -169,6 +170,7 @@ export function AppShell({
                         scrollToTopOnHeaderTap(event, contentRef.current)
                     }
                 >
+                    <HolidayHeaderScene name='TopBarScene' />
                     <BrandMark compact festive />
                     <div
                         className='month-switcher'

@@ -139,17 +139,10 @@
     transform: rotate(calc(var(--pull-progress) * 180deg));
 }
 .christmas-piece {
-    position: absolute;
-    top: -30px;
-    left: var(--piece-left);
-    width: var(--piece-size);
-    height: var(--piece-size);
     fill: none;
     stroke: #7fb4cf;
     stroke-width: 2;
     stroke-linecap: round;
-    animation: christmas-piece-fall var(--piece-fall)
-        cubic-bezier(0.3, 0.1, 0.7, 1) var(--piece-delay) both;
 }
 .christmas-piece:nth-child(3n) {
     stroke: #3c8465;
@@ -216,19 +209,5 @@
     20%,
     100% {
         transform: translate3d(75%, -6px, 0);
-    }
-}
-@keyframes christmas-piece-fall {
-    from {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) rotate(0);
-    }
-    75% {
-        opacity: 1;
-    }
-    to {
-        opacity: 0;
-        transform: translate3d(var(--piece-drift), 88vh, 0)
-            rotate(var(--piece-turn));
     }
 }

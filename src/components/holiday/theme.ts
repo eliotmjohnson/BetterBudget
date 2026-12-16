@@ -8,6 +8,9 @@ import type { HolidayId } from '@/domain/holiday';
  *
  * - `Backdrop`: behind every page and slide-in page.
  * - `HeaderTrim`: hangs from the header, or the strip docked under it.
+ * - `TopBarScene`: behind the main top bar's month and buttons.
+ * - `PageHeaderScene`: behind a slide-in page's title, following its header's
+ *   bottom edge.
  * - `LogoAccessory`: SVG inside the logo, in `BrandMark`'s coordinates.
  * - `SummaryScene`: behind the amount in the Budget summary card.
  * - `BuddyOutfit`: over Better Buddy, moving with him.
@@ -17,6 +20,8 @@ import type { HolidayId } from '@/domain/holiday';
 export type HolidaySlotName =
     | 'Backdrop'
     | 'HeaderTrim'
+    | 'TopBarScene'
+    | 'PageHeaderScene'
     | 'LogoAccessory'
     | 'SummaryScene'
     | 'BuddyOutfit'

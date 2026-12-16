@@ -1,4 +1,4 @@
-export type HolidayId = 'christmas';
+export type HolidayId = 'halloween' | 'christmas';
 
 /** One run of a holiday. `key`, such as `christmas-2026`, names that run. */
 export interface HolidaySeason {
@@ -13,6 +13,7 @@ interface HolidayCalendarEntry {
 }
 
 const holidayCalendar: readonly HolidayCalendarEntry[] = [
+    { holiday: 'halloween', starts: '10-01', ends: '10-31' },
     { holiday: 'christmas', starts: '11-01', ends: '01-01' }
 ];
 

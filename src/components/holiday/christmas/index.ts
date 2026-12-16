@@ -9,6 +9,10 @@ import {
     isChristmasDay,
     isNewYear
 } from './dates';
+import {
+    ChristmasPageHeaderScene,
+    ChristmasTopBarScene
+} from './header-scenes';
 import { ChristmasLights } from './lights';
 import { BuddySantaOutfit, LogoSantaHat } from './santa-outfit';
 import { BuddySleigh, SantaFlyby } from './sleigh';
@@ -17,13 +21,15 @@ import { SnowflakeDial } from './snowflake';
 export const christmasTheme: HolidayTheme = {
     id: 'christmas',
     settings: {
-        title: 'Holiday mode',
+        title: 'Christmas mode',
         description: 'Snow, lights, and a visit from Santa',
         Icon: TreePine
     },
     slots: {
         Backdrop: ChristmasBackdrop,
         HeaderTrim: ChristmasLights,
+        TopBarScene: ChristmasTopBarScene,
+        PageHeaderScene: ChristmasPageHeaderScene,
         LogoAccessory: LogoSantaHat,
         SummaryScene: SantaFlyby,
         BuddyOutfit: BuddySantaOutfit,

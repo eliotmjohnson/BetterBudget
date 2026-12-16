@@ -184,7 +184,8 @@ moved, renamed, or takes on a new responsibility.
 - `src/components/holiday/` — seasonal themes. `theme.ts` is the contract a
   holiday fills in, `themes.ts` the registry, `holiday-slot.tsx` the places the
   app offers for decoration, `holiday-celebration.tsx` the short celebrations,
-  and `holiday-context.ts` the theme showing. `christmas/` is the first holiday.
+  and `holiday-context.ts` the theme showing. `christmas/` and `halloween/` are
+  the holidays, and `falling-pieces.ts` the celebration paths they share.
   `src/domain/holiday.ts` holds the season dates,
   `src/components/shell/use-holiday-mode.ts` this device's choice,
   `src/components/settings/settings-holiday-section.tsx` the switch, and

@@ -4,6 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, X } from 'lucide-react';
 import {
     HolidayBackdrop,
+    HolidayHeaderScene,
     HolidayTrim
 } from '@/components/holiday/holiday-slot';
 import { isCalculatorBarTarget } from '@/components/ui/currency-input/operator-bar';
@@ -367,6 +368,7 @@ export function NavigationDetail({
                             scrollToTopOnHeaderTap(event, bodyRef.current)
                         }
                     >
+                        <HolidayHeaderScene name='PageHeaderScene' />
                         <button
                             className='navigation-detail-back'
                             type='button'

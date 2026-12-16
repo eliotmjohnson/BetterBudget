@@ -16,4 +16,5 @@
 @import './styles/currency-calculator.css';
 @import './styles/holiday/base.css';
 @import './styles/holiday/christmas.css';
+@import './styles/holiday/halloween.css';
 @import './styles/responsive-motion.css';

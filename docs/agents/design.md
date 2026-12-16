@@ -17,7 +17,7 @@ contracts built on them.
 | Bottom navigation, continuous corners, safe areas, touch guards, pull-to-refresh, page entrance, landscape phones, the rotate-to-portrait prompt, or the folded iPhone Duo | `docs/agents/design/shell-and-platform.md` |
 | Budget rows, reordering, the summary arc, Transactions filters and Recently deleted, or money inputs and the calculator                                                    | `docs/agents/design/budget-and-inputs.md`  |
 | The Better Buddy launcher, its throw, fall, and spaceship, or the chat sheet                                                                                               | `docs/agents/design/assistant.md`          |
-| Holiday mode: its season, theme, snow, trees, lights, sleigh, or hats                                                                                                      | `docs/agents/design/holiday.md`            |
+| Holiday mode: its seasons, Christmas and Halloween themes, or decorations                                                                                                  | `docs/agents/design/holiday.md`            |
 
 When a contract changes, update the topic file that owns it. Add a new topic
 file, and a row here, only when a new area does not fit an existing one.

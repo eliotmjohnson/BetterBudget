@@ -47,9 +47,19 @@ const ornaments = [
 const pineTier = (top: number, half: number, height: number) =>
     `M0 ${top}L${half} ${top + height}Q0 ${top + height + half * 0.22} ${-half} ${top + height}Z`;
 
-function PineTree({ pine, color }: { pine: Pine; color: string }) {
+/** A snow-capped pine. `snowOutline` keeps its snow visible on white. */
+export function PineTree({
+    pine,
+    color,
+    snowOutline
+}: {
+    pine: Pine;
+    color: string;
+    snowOutline?: string;
+}) {
     const { x, base, height } = pine;
     const half = height * 0.3;
+    const cap = `M0 -2L${half * 0.3} ${height * 0.18}Q${half * 0.12} ${height * 0.13} 0 ${height * 0.18}Q${-half * 0.14} ${height * 0.13} ${-half * 0.3} ${height * 0.18}Z`;
 
     return (
         <g transform={`translate(${x} ${base - height})`}>
@@ -70,8 +80,17 @@ function PineTree({ pine, color }: { pine: Pine; color: string }) {
                 <path d={pineTier(height * 0.22, half * 0.76, height * 0.4)} />
                 <path d={pineTier(0, half * 0.52, height * 0.36)} />
             </g>
+            {snowOutline ? (
+                <path
+                    d={cap}
+                    fill={snowOutline}
+                    stroke={snowOutline}
+                    strokeWidth='5.4'
+                    strokeLinejoin='round'
+                />
+            ) : null}
             <path
-                d={`M0 -2L${half * 0.3} ${height * 0.18}Q${half * 0.12} ${height * 0.13} 0 ${height * 0.18}Q${-half * 0.14} ${height * 0.13} ${-half * 0.3} ${height * 0.18}Z`}
+                d={cap}
                 fill='#fff'
                 stroke='#fff'
                 strokeWidth='3'

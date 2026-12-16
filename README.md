@@ -67,7 +67,8 @@ release rather than an incompatibility.
   transaction split can likewise fill with what's left.
 - **Calculator math** in every money field, such as `$120.00 + 5`, with
   exact cents and an operator bar above the iOS number pad.
-- **Holiday mode**, a Christmas theme with snow, trees, lights, Santa hats, and a countdown, turned on per device in Settings from November 1 through January 1. The choice is stored in the `better-budget-holiday-v1` cookie and resets each season.
+- **Halloween mode**, a purple theme with pumpkins, ghosts, bunting, witch hats, and a countdown, turned on per device in Settings from October 1 through October 31. It shares Christmas mode's cookie and resets each season.
+- **Christmas mode**, a theme with snow, trees, lights, Santa hats, and a countdown, turned on per device in Settings from November 1 through January 1. The choice is stored in the `better-budget-holiday-v1` cookie and resets each season.
 - A **touch-and-hold menu** on transactions with Edit, Duplicate, and Delete.
 - Items with carryover on show the logo coin at the end of their progress bar.
 - **Bill reminders**: turn on **Bill reminder** in a line item's detail, pick

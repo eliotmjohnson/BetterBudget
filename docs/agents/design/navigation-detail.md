@@ -437,5 +437,5 @@ strip comes out, is full by a third of the way, and never shows over plain
 content scrolling under the header. Desktop and the landscape phone layout hide
 it; the rail and desktop card already show the balance.
 
-Holiday mode adds a backdrop, lights, and 18 px of body top padding to these
-pages; `holiday.md` owns that.
+Holiday mode adds a backdrop, lights, a scene in the header that follows its
+collapse, and 18 px of body top padding to these pages; `holiday.md` owns that.

@@ -1,0 +1,219 @@
+:root:has(.app-frame[data-holiday='halloween']) {
+    --blue: #6238b0;
+    --blue-strong: #522d98;
+    --blue-pressed: #522d98;
+    --blue-rgb: 98 56 176;
+    --summary-arc-color: #8c66d1;
+    --muted: #5a5469;
+    --strip-button-rim: 0 0 transparent;
+    --holiday-ground: #ebe5f6;
+    --holiday-planned: #6238b0;
+    --holiday-planned-switch: #6238b0;
+    --holiday-available: #12794e;
+    --holiday-headline: #b34a0c;
+    --holiday-tint: #efe9fa;
+    --holiday-tint-soft: #f8f5fd;
+    --holiday-tint-line: #d8cbee;
+    --holiday-sheet-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 11' preserveAspectRatio='xMidYMax meet'%3E%3Cpath d='M22 11C22 3 28 .5 34 .5S46 3 46 11Z' fill='%23fff'/%3E%3Cellipse cx='30' cy='6.4' rx='1.300' ry='1.800' fill='%2354408a'/%3E%3Cellipse cx='38' cy='6.4' rx='1.300' ry='1.800' fill='%2354408a'/%3E%3Cpath d='M54 11C54 3 60 .5 66 .5S78 3 78 11Z' fill='%23fff'/%3E%3Cellipse cx='62' cy='6.4' rx='1.300' ry='1.800' fill='%2354408a'/%3E%3Cellipse cx='70' cy='6.4' rx='1.300' ry='1.800' fill='%2354408a'/%3E%3Cpath d='M240 11C240 3 246 .5 252 .5S264 3 264 11Z' fill='%23fff'/%3E%3Cellipse cx='248' cy='6.4' rx='1.300' ry='1.800' fill='%2354408a'/%3E%3Cellipse cx='256' cy='6.4' rx='1.300' ry='1.800' fill='%2354408a'/%3E%3C/svg%3E");
+}
+
+.halloween-leaves {
+    position: absolute;
+    inset: 0 -24px;
+    animation: halloween-leaves-sway 11s ease-in-out infinite alternate;
+}
+.halloween-leaves::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--halloween-leaves-tile)) 0 0;
+    animation: halloween-leaves-fall var(--halloween-leaves-duration) linear
+        infinite;
+    will-change: transform;
+}
+.halloween-leaves--far {
+    --halloween-leaves-tile: 360px;
+    --halloween-leaves-duration: 38s;
+}
+.halloween-leaves--far::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='360' opacity='0.5'%3E%3Cg transform='translate(74 169) rotate(30) scale(0.8)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23e8833a'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(136 93) rotate(274) scale(0.66)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23d9a441'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(37 48) rotate(88) scale(0.69)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23a88bd6'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(19 219) rotate(134) scale(0.81)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23c96a4a'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(154 162) rotate(13) scale(0.65)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23e8833a'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+.halloween-leaves--near {
+    --halloween-leaves-tile: 480px;
+    --halloween-leaves-duration: 29s;
+    animation-duration: 8s;
+    animation-direction: alternate-reverse;
+}
+.halloween-leaves--near::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='480' opacity='0.8'%3E%3Cg transform='translate(251 327) rotate(315) scale(1.1)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23e8833a'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(205 150) rotate(194) scale(1.21)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23d9a441'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(84 109) rotate(231) scale(1.05)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23a88bd6'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(17 187) rotate(216) scale(1.29)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23c96a4a'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3Cg transform='translate(323 55) rotate(121) scale(1.05)'%3E%3Cpath d='M0-7C5-4 5 3 0 6-5 3-5-4 0-7Z' fill='%23e8833a'/%3E%3Cpath d='M0-4V9' stroke='%238a5a3a' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+.halloween-hills {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 300px;
+}
+.halloween-ghost {
+    --halloween-ghost-lift: 0px;
+    position: absolute;
+    bottom: calc(118px + var(--halloween-ghost-lift));
+    left: calc(50% - 168px);
+    width: 38px;
+    animation: halloween-ghost-bob 4.6s ease-in-out infinite alternate;
+}
+.halloween-ghost--right {
+    bottom: calc(146px + var(--halloween-ghost-lift));
+    left: calc(50% + 108px);
+    width: 46px;
+    animation-duration: 5.4s;
+    animation-delay: -2.4s;
+}
+@media (max-width: 759.98px) {
+    :root:not([data-side-bar]) .app-main .halloween-hills {
+        bottom: calc(var(--bottom-nav-height) - 26px);
+        box-shadow: 0 110px 0 #d3c6ec;
+    }
+    :root:not([data-side-bar]) .app-main .halloween-ghost {
+        --halloween-ghost-lift: calc(var(--bottom-nav-height) - 26px);
+    }
+}
+.halloween-bunting,
+.halloween-glow {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 22px;
+    background-repeat: round no-repeat;
+    background-size: 200px 22px;
+}
+.halloween-bunting {
+    top: -1px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Cpath d='M0 1Q33.3 13 66.7 1M66.7 1Q100 13 133.3 1M133.3 1Q166.7 13 200 1' fill='none' stroke='%236b5699' stroke-width='1.2'/%3E%3Cg transform='translate(16.7 12)'%3E%3Cpath d='M0-4.5V-7' stroke='%235f8f4e' stroke-width='1.6'/%3E%3Cg fill='%23c98a58' stroke='%23a56a3c' stroke-width='.5'%3E%3Cellipse cx='-2.8' rx='3' ry='4.2'/%3E%3Cellipse cx='2.8' rx='3' ry='4.2'/%3E%3Cellipse rx='2.6' ry='4.6'/%3E%3C/g%3E%3Cpath d='M-3.2-.4-2-2.4-.8-.4ZM.8-.4 2-2.4 3.2-.4ZM-3.4 1Q0 4 3.4 1 0 2-3.4 1Z' fill='%238a5a3a'/%3E%3C/g%3E%3Cg transform='translate(50 12)'%3E%3Cpath d='M0-6C-3.4-6-4.4-3-4.4 0V5Q-3 6.4-1.6 5 0 6.6 1.6 5 3 6.4 4.4 5V0C4.4-3 3.4-6 0-6Z' fill='%23dcd3ea' stroke='%23a898c8' stroke-width='.8'/%3E%3Ccircle cx='-1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3Ccircle cx='1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3C/g%3E%3Cg transform='translate(83.3 12)'%3E%3Cpath d='M0 6C1.600 6 4.400-2 4.400-3.800 4.400-6-4.400-6-4.400-3.800-4.400-2-1.600 6 0 6Z' fill='%23c98f62'/%3E%3Cpath d='M-4-2H4L4.400-3.800C4.400-6-4.400-6-4.400-3.800Z' fill='%23d3b673'/%3E%3Cpath d='M0 6C1 6 1.900 4 2.600 2.200H-2.600C-1.900 4-1 6 0 6Z' fill='%23e9e0d0'/%3E%3C/g%3E%3Cg transform='translate(116.7 12)'%3E%3Cpath d='M0-4.5V-7' stroke='%235f8f4e' stroke-width='1.6'/%3E%3Cg fill='%23c98a58' stroke='%23a56a3c' stroke-width='.5'%3E%3Cellipse cx='-2.8' rx='3' ry='4.2'/%3E%3Cellipse cx='2.8' rx='3' ry='4.2'/%3E%3Cellipse rx='2.6' ry='4.6'/%3E%3C/g%3E%3Cpath d='M-3.2-.4-2-2.4-.8-.4ZM.8-.4 2-2.4 3.2-.4ZM-3.4 1Q0 4 3.4 1 0 2-3.4 1Z' fill='%238a5a3a'/%3E%3C/g%3E%3Cg transform='translate(150 12)'%3E%3Cpath d='M0-6C-3.4-6-4.4-3-4.4 0V5Q-3 6.4-1.6 5 0 6.6 1.6 5 3 6.4 4.4 5V0C4.4-3 3.4-6 0-6Z' fill='%23dcd3ea' stroke='%23a898c8' stroke-width='.8'/%3E%3Ccircle cx='-1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3Ccircle cx='1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3C/g%3E%3Cg transform='translate(183.3 12)'%3E%3Cpath d='M0 6C1.600 6 4.400-2 4.400-3.800 4.400-6-4.400-6-4.400-3.800-4.400-2-1.600 6 0 6Z' fill='%23c98f62'/%3E%3Cpath d='M-4-2H4L4.400-3.800C4.400-6-4.400-6-4.400-3.800Z' fill='%23d3b673'/%3E%3Cpath d='M0 6C1 6 1.900 4 2.600 2.200H-2.600C-1.900 4-1 6 0 6Z' fill='%23e9e0d0'/%3E%3C/g%3E%3C/svg%3E");
+}
+.halloween-glow {
+    animation: halloween-glow 4.8s ease-in-out infinite;
+}
+.halloween-glow--pumpkins {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Ccircle cx='16.7' cy='12' r='9.5' fill='%23ff9a3d' fill-opacity='.2'/%3E%3Ccircle cx='16.7' cy='12' r='7' fill='%23ff9a3d' fill-opacity='.3'/%3E%3Cg transform='translate(16.7 12)'%3E%3Cpath d='M0-4.5V-7' stroke='%235f8f4e' stroke-width='1.6'/%3E%3Cg fill='%23f78a2e' stroke='%23cf6a1a' stroke-width='.5'%3E%3Cellipse cx='-2.8' rx='3' ry='4.2'/%3E%3Cellipse cx='2.8' rx='3' ry='4.2'/%3E%3Cellipse rx='2.6' ry='4.6'/%3E%3C/g%3E%3Cpath d='M-3.2-.4-2-2.4-.8-.4ZM.8-.4 2-2.4 3.2-.4ZM-3.4 1Q0 4 3.4 1 0 2-3.4 1Z' fill='%23ffe98a'/%3E%3C/g%3E%3Ccircle cx='116.7' cy='12' r='9.5' fill='%23ff9a3d' fill-opacity='.2'/%3E%3Ccircle cx='116.7' cy='12' r='7' fill='%23ff9a3d' fill-opacity='.3'/%3E%3Cg transform='translate(116.7 12)'%3E%3Cpath d='M0-4.5V-7' stroke='%235f8f4e' stroke-width='1.6'/%3E%3Cg fill='%23f78a2e' stroke='%23cf6a1a' stroke-width='.5'%3E%3Cellipse cx='-2.8' rx='3' ry='4.2'/%3E%3Cellipse cx='2.8' rx='3' ry='4.2'/%3E%3Cellipse rx='2.6' ry='4.6'/%3E%3C/g%3E%3Cpath d='M-3.2-.4-2-2.4-.8-.4ZM.8-.4 2-2.4 3.2-.4ZM-3.4 1Q0 4 3.4 1 0 2-3.4 1Z' fill='%23ffe98a'/%3E%3C/g%3E%3C/svg%3E");
+}
+.halloween-glow--ghosts {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Ccircle cx='50' cy='12' r='9.5' fill='%23b79bf5' fill-opacity='.2'/%3E%3Ccircle cx='50' cy='12' r='7' fill='%23b79bf5' fill-opacity='.3'/%3E%3Cg transform='translate(50 12)'%3E%3Cpath d='M0-6C-3.4-6-4.4-3-4.4 0V5Q-3 6.4-1.6 5 0 6.6 1.6 5 3 6.4 4.4 5V0C4.4-3 3.4-6 0-6Z' fill='%23ffffff' stroke='%23a68fd6' stroke-width='.8'/%3E%3Ccircle cx='-1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3Ccircle cx='1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3C/g%3E%3Ccircle cx='150' cy='12' r='9.5' fill='%23b79bf5' fill-opacity='.2'/%3E%3Ccircle cx='150' cy='12' r='7' fill='%23b79bf5' fill-opacity='.3'/%3E%3Cg transform='translate(150 12)'%3E%3Cpath d='M0-6C-3.4-6-4.4-3-4.4 0V5Q-3 6.4-1.6 5 0 6.6 1.6 5 3 6.4 4.4 5V0C4.4-3 3.4-6 0-6Z' fill='%23ffffff' stroke='%23a68fd6' stroke-width='.8'/%3E%3Ccircle cx='-1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3Ccircle cx='1.6' cy='-1.4' r='.9' fill='%2354408a'/%3E%3C/g%3E%3C/svg%3E");
+    animation-delay: -1.6s;
+}
+.halloween-glow--candy {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Ccircle cx='83.3' cy='12' r='9.5' fill='%23ffce4d' fill-opacity='.2'/%3E%3Ccircle cx='83.3' cy='12' r='7' fill='%23ffce4d' fill-opacity='.3'/%3E%3Cg transform='translate(83.3 12)'%3E%3Cpath d='M0 6C1.600 6 4.400-2 4.400-3.800 4.400-6-4.400-6-4.400-3.800-4.400-2-1.600 6 0 6Z' fill='%23f07f2e'/%3E%3Cpath d='M-4-2H4L4.400-3.800C4.400-6-4.400-6-4.400-3.800Z' fill='%23fcc53f'/%3E%3Cpath d='M0 6C1 6 1.900 4 2.600 2.200H-2.600C-1.900 4-1 6 0 6Z' fill='%23fff6e3'/%3E%3C/g%3E%3Ccircle cx='183.3' cy='12' r='9.5' fill='%23ffce4d' fill-opacity='.2'/%3E%3Ccircle cx='183.3' cy='12' r='7' fill='%23ffce4d' fill-opacity='.3'/%3E%3Cg transform='translate(183.3 12)'%3E%3Cpath d='M0 6C1.600 6 4.400-2 4.400-3.800 4.400-6-4.400-6-4.400-3.800-4.400-2-1.600 6 0 6Z' fill='%23f07f2e'/%3E%3Cpath d='M-4-2H4L4.400-3.800C4.400-6-4.400-6-4.400-3.800Z' fill='%23fcc53f'/%3E%3Cpath d='M0 6C1 6 1.900 4 2.600 2.200H-2.600C-1.900 4-1 6 0 6Z' fill='%23fff6e3'/%3E%3C/g%3E%3C/svg%3E");
+    animation-delay: -3.2s;
+}
+:root:has(.app-frame[data-holiday='halloween'])
+    :is(.summary-card, .line-item-remaining)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 64px;
+    height: 64px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M0 0 62 8M0 0 48 30M0 0 30 48M0 0 8 62M22 3Q18 9 18 11 12 13 11 18 6 18 3 22M39 5Q31 14 32 20 22 22 20 32 13 31 5 39M55 7Q44 19 46 28.500 31 31 28.500 46 18 44 7 55' fill='none' stroke='%23cfc1e8' stroke-width='1.300' stroke-linecap='round'/%3E%3C/svg%3E")
+        no-repeat;
+}
+:root:has(.app-frame[data-holiday='halloween']) .line-item-remaining::before {
+    width: 36px;
+    height: 36px;
+    background-size: contain;
+}
+.halloween-bats {
+    position: absolute;
+    z-index: -1;
+    top: 44px;
+    left: 0;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    color: #d3c5ec;
+    pointer-events: none;
+    transform: translateX(-100%);
+    animation: halloween-bats 45s linear 2s infinite;
+}
+.halloween-bats svg {
+    width: 96px;
+    height: auto;
+    overflow: visible;
+}
+.halloween-outfit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.pull-refresh-dial .halloween-dial {
+    stroke-width: 1;
+    transform: rotate(calc(var(--pull-progress) * 360deg));
+}
+
+@media (min-width: 1020px) and (min-height: 500.02px) {
+    .halloween-bats {
+        top: 28px;
+    }
+    .halloween-bats svg {
+        width: 132px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .halloween-bats {
+        display: none;
+    }
+}
+
+@keyframes halloween-leaves-fall {
+    to {
+        transform: translate3d(0, var(--halloween-leaves-tile), 0);
+    }
+}
+@keyframes halloween-leaves-sway {
+    from {
+        transform: translate3d(-20px, 0, 0);
+    }
+    to {
+        transform: translate3d(20px, 0, 0);
+    }
+}
+@keyframes halloween-ghost-bob {
+    from {
+        transform: translate3d(-4px, 5px, 0) rotate(-4deg);
+    }
+    to {
+        transform: translate3d(5px, -8px, 0) rotate(5deg);
+    }
+}
+@keyframes halloween-glow {
+    0%,
+    34%,
+    100% {
+        opacity: 1;
+    }
+    54%,
+    80% {
+        opacity: 0;
+    }
+}
+@keyframes halloween-bats {
+    0% {
+        transform: translate3d(-75%, 12px, 0);
+    }
+    5% {
+        transform: translate3d(-37%, -6px, 0);
+    }
+    10% {
+        transform: translate3d(0, 8px, 0);
+    }
+    15% {
+        transform: translate3d(37%, -8px, 0);
+    }
+    20%,
+    100% {
+        transform: translate3d(75%, 4px, 0);
+    }
+}

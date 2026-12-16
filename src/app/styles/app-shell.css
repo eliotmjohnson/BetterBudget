@@ -248,6 +248,7 @@ html[data-page-held]
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
     gap: 2px;
+    padding-inline: clamp(0px, calc((100vw - 360px) / 5), 6px);
     font-size: 17px;
     font-weight: 760;
     letter-spacing: -0.025em;
