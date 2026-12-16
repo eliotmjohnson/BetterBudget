@@ -32,9 +32,11 @@
  * the visual viewport, and with it `innerWidth`, grows from 382 px. The
  * unfolded Duo, whose `screen.width` is also 466, is held the same way in both
  * orientations until iOS reports an inset and `innerWidth` has reached the
- * layout's width. On every phone the limits count from the first frame, not from
- * when the script runs, because on a slow load the first frame can come seconds
- * later and iOS reports its insets only after it.
+ * layout's width. A saved strip width never counts as reported, because an
+ * unfolded launch can be laid out at the folded 466 px first. On every phone
+ * the limits count from the first frame, not from when the script runs,
+ * because on a slow load the first frame can come seconds later and iOS
+ * reports its insets only after it.
  */
 export const safeAreaLaunchScript = `(() => {
     const duo = screen.width === 466;
@@ -69,8 +71,11 @@ export const safeAreaLaunchScript = `(() => {
     });
     const settled = (state) => {
         if (awaitFence) return state.fenced;
-        if (duo && folded()) return root.hasAttribute('data-side-bar') && !state.fenced;
-        if (duo) return (state.top > 0 || state.side > 0) && innerWidth >= root.clientWidth;
+        if (duo) {
+            const reported = (state.top > 0 || state.side > 0) && !state.fenced && innerWidth >= root.clientWidth;
+
+            return reported && (!folded() || root.hasAttribute('data-side-bar'));
+        }
         return state.top > 0 || state.side > 0;
     };
     const complete = (state) => settled(state) && !(state.side > 0 && !state.fenced && !awaitFence);

@@ -339,8 +339,12 @@ width. The same log covered the unfolded screen, where `screen.width` is still
 466: sideways the page is first laid out 867 px wide and then 951 with an 84 px
 side inset, and upright the top inset goes from 0 to 82. The hold therefore also
 runs there, in both orientations, until iOS reports an inset and `innerWidth`
-has reached the layout's width. Other iPhones replayed the same way dropped the
-header when the top inset arrived, because the saved height had already been
+has reached the layout's width. A 6.14.8 log showed an unfolded upright launch
+laid out at the folded 466 px with no inset first, then at 669 px about 60 ms
+later. The saved strip width had marked `data-side-bar`, so that frame counted
+as settled and was shown. Since 6.14.9 only an inset iOS itself reports reveals
+the page on the Duo, folded or not. Other iPhones replayed the same way dropped
+the header when the top inset arrived, because the saved height had already been
 removed.
 
 The folded cover has a second guard, so its first layout is already the final
