@@ -30,19 +30,21 @@
  * to 600 ms, so the page is never drawn under the strip and then moved beside
  * it. iOS reports the inset and lays the page out at 466 px about 40 ms before
  * the visual viewport, and with it `innerWidth`, grows from 382 px. The
- * unfolded Duo, whose `screen.width` is also 466, is held the same way in both
- * orientations until iOS reports an inset and `innerWidth` has reached the
- * layout's width. A saved strip width never counts as reported, because an
- * unfolded launch can be laid out at the folded 466 px first. On every phone
- * the limits count from the first frame, not from when the script runs,
- * because on a slow load the first frame can come seconds later and iOS
- * reports its insets only after it.
+ * unfolded Duo, whose `screen.width` is also 466, is held the same way. On the
+ * Duo the size a launch starts at means nothing: iOS 27.3 has started one at
+ * 382 x 678, 466 x 678, 466 x 212, and 867 x 669 before its real size, folded
+ * or not. So every Duo launch is held, in any orientation, until iOS reports
+ * an inset, `innerWidth` and `innerHeight` have reached the layout's size, and
+ * `data-side-bar` agrees with that inset; a saved strip width never counts as
+ * reported. On every phone the limits count from the first frame, not from
+ * when the script runs, because on a slow load the first frame can come
+ * seconds later and iOS reports its insets only after it.
  */
 export const safeAreaLaunchScript = `(() => {
     const duo = screen.width === 466;
 
     if (navigator.standalone !== true) return;
-    if (!matchMedia('(orientation: portrait)').matches && !(duo && innerWidth >= 760)) return;
+    if (!duo && !matchMedia('(orientation: portrait)').matches) return;
     const key = 'betterBudgetSafeAreaTop';
     const sideKey = 'betterBudgetSideInset';
     const fenceKey = 'betterBudgetFencedScreen';
@@ -56,8 +58,7 @@ export const safeAreaLaunchScript = `(() => {
 
         return { top: box.height, side: fenced >= 44 ? fenced : box.width, fenced: fenced >= 44 };
     };
-    const folded = () => innerWidth <= screen.width && matchMedia('(orientation: portrait)').matches;
-    const awaitFence = Number(load(fenceKey)) === screen.width && (!duo || folded());
+    const awaitFence = Number(load(fenceKey)) === screen.width && (!duo || innerWidth <= screen.width);
     const fullCover = matchMedia('(device-width: 466px) and (width: 466px)');
 
     if (load(fenceKey)) {
@@ -72,9 +73,11 @@ export const safeAreaLaunchScript = `(() => {
     const settled = (state) => {
         if (awaitFence) return state.fenced;
         if (duo) {
-            const reported = (state.top > 0 || state.side > 0) && !state.fenced && innerWidth >= root.clientWidth;
+            const reported = (state.top > 0 || state.side > 0) && !state.fenced;
+            const grown = innerWidth >= root.clientWidth && innerHeight >= root.clientHeight;
+            const strip = innerWidth < 760 && state.side > state.top;
 
-            return reported && (!folded() || root.hasAttribute('data-side-bar'));
+            return reported && grown && strip === root.hasAttribute('data-side-bar');
         }
         return state.top > 0 || state.side > 0;
     };

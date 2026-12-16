@@ -343,9 +343,15 @@ has reached the layout's width. A 6.14.8 log showed an unfolded upright launch
 laid out at the folded 466 px with no inset first, then at 669 px about 60 ms
 later. The saved strip width had marked `data-side-bar`, so that frame counted
 as settled and was shown. Since 6.14.9 only an inset iOS itself reports reveals
-the page on the Duo, folded or not. Other iPhones replayed the same way dropped
-the header when the top inset arrived, because the saved height had already been
-removed.
+the page on the Duo, folded or not. The 6.14.9 log then showed every launch,
+folded and unfolded, starting at 466 × 212 px, which matches
+`(orientation: landscape)`, so the portrait check skipped the hold entirely.
+Since 6.14.10 the starting size and orientation decide nothing on the Duo: every
+launch there is held until an inset is reported, `innerWidth` and `innerHeight`
+have reached the layout's size, and `data-side-bar` agrees with that inset. Do
+not add a condition on the starting size back. Other iPhones replayed the same
+way dropped the header when the top inset arrived, because the saved height had
+already been removed.
 
 The folded cover has a second guard, so its first layout is already the final
 one even without a hold. There, `islandSideScript` saves the cover's right inset
