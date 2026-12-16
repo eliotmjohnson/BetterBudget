@@ -36,7 +36,14 @@ function setupBalanceStrip(dock: HTMLElement | null) {
 
     if (!dock || !scroller || !(clip instanceof HTMLElement) || !anchor) return;
 
+    const trim = [
+        ...document.querySelectorAll<HTMLElement>(
+            '.app-main .holiday-trim-rail'
+        )
+    ];
+
     return trackDockedSummary({
+        followers: trim,
         measure: () => {
             const anchorTop = offsetWithin(anchor, scroller);
 
@@ -51,8 +58,10 @@ function setupBalanceStrip(dock: HTMLElement | null) {
                 anchorTop + anchor.offsetHeight - dockTop
             );
 
-            dock.style.setProperty('--budget-balance-start', `${start}px`);
-            dock.style.setProperty('--budget-balance-end', `${end}px`);
+            for (const { style } of [dock, ...trim]) {
+                style.setProperty('--budget-balance-start', `${start}px`);
+                style.setProperty('--budget-balance-end', `${end}px`);
+            }
 
             return { start, end };
         },
@@ -160,7 +169,7 @@ export function BudgetBalanceStrip({
                             <path
                                 d={path}
                                 fill='none'
-                                stroke='#5a91ed'
+                                stroke='var(--summary-arc-color)'
                                 strokeWidth='4'
                                 strokeLinecap='round'
                                 vectorEffect='non-scaling-stroke'

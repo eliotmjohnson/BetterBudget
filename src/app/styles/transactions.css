@@ -2,7 +2,7 @@
     border-color: color-mix(in srgb, var(--blue) 48%, white);
     background: #edf4ff;
     color: var(--blue);
-    box-shadow: 0 5px 14px rgb(23 105 224 / 16%);
+    box-shadow: 0 5px 14px rgb(var(--blue-rgb) / 16%);
 }
 .transaction-filter-control {
     position: relative;

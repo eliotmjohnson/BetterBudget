@@ -1,10 +1,9 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { useContinuousCorners } from './continuous-corners';
 import { isCalculatorBarTarget } from './currency-input/operator-bar';
 import { useKeyboardFit } from './keyboard-fit';
-import { keepDrawingDuringEntrance } from './sheet-entrance';
+import { markLeaving, releaseExit, releaseEntrance } from './sheet-entrance';
 import { useSheetStripReach } from './sheet-strip-reach';
 import { focusStill, isStillField } from './still-focus';
 import { isToastTarget } from './toast-provider';
@@ -168,9 +167,6 @@ export function Sheet({
     children: ReactNode;
 }) {
     const contentRef = useRef<HTMLDivElement>(null);
-    const [cornersRef] = useContinuousCorners<HTMLDivElement>({
-        clipToCurve: true
-    });
     const overlayRef = useRef<HTMLDivElement>(null);
     const shieldId = useId();
     const dragRef = useRef<DragState | null>(null);
@@ -194,19 +190,10 @@ export function Sheet({
         if (!open) {
             dragRef.current = null;
 
-            return;
+            return releaseExit([contentRef.current, overlayRef.current]);
         }
-        const stopDrawing = keepDrawingDuringEntrance(() => contentRef.current);
-        let enterFrame = requestAnimationFrame(() => {
-            enterFrame = requestAnimationFrame(() => {
-                if (overlayRef.current) overlayRef.current.dataset.entered = '';
-            });
-        });
 
-        return () => {
-            cancelAnimationFrame(enterFrame);
-            stopDrawing();
-        };
+        return releaseEntrance(() => [contentRef.current, overlayRef.current]);
     }, [open]);
 
     const fadeOverlay = (progress: number, transition = 'none') => {
@@ -220,6 +207,8 @@ export function Sheet({
         if (content.dataset.dismissing !== 'true') return;
 
         delete content.dataset.dismissing;
+        markLeaving(content);
+        markLeaving(overlayRef.current);
         content.style.setProperty('--sheet-drag-y', 'calc(100% + 64px)');
         content.style.setProperty('--sheet-dismiss-duration', '1ms');
         overlayRef.current?.style.setProperty(
@@ -452,11 +441,6 @@ export function Sheet({
                             completeDragDismissal(event.currentTarget);
                     }}
                 >
-                    <div
-                        className='sheet-surface'
-                        ref={cornersRef}
-                        aria-hidden='true'
-                    />
                     <div
                         className='sheet-drag-region sheet-drag-region--active'
                         onPointerDown={startDrag}

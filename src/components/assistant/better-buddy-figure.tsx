@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
+import { HolidaySlot } from '@/components/holiday/holiday-slot';
 import betterBuddy from './better-buddy.png';
 
 /**
@@ -76,16 +77,19 @@ export function BetterBuddyFigure({
             aria-hidden='true'
         >
             <span className='buddy-figure-body'>
-                <Image
-                    className='buddy-figure-art'
-                    src={betterBuddy}
-                    alt=''
-                    width={size}
-                    height={size}
-                    draggable={false}
-                    priority={priority}
-                    unoptimized
-                />
+                <span className='buddy-figure-art'>
+                    <Image
+                        className='buddy-figure-image'
+                        src={betterBuddy}
+                        alt=''
+                        width={size}
+                        height={size}
+                        draggable={false}
+                        priority={priority}
+                        unoptimized
+                    />
+                    <HolidaySlot name='BuddyOutfit' />
+                </span>
             </span>
         </span>
     );

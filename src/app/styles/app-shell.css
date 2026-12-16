@@ -167,6 +167,9 @@
     transform-origin: 50% min(50%, calc(var(--viewport-height) / 2));
     animation: page-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.app-content--enter-after-exit > * {
+    animation-delay: 70ms;
+}
 .app-content--slide-forward > *,
 .app-content--slide-back > * {
     animation: page-slide-in var(--page-slide-motion) both;
@@ -190,6 +193,19 @@
     overflow: hidden;
     animation: page-slide-out var(--page-slide-motion) both;
     will-change: transform;
+}
+.page-slide-layer--fade .page-slide-out {
+    animation: page-exit 0.26s cubic-bezier(0.4, 0, 0.7, 0.6) both;
+    will-change: transform, opacity, filter;
+}
+html[data-page-held]
+    :is(
+        .page-slide-out,
+        .app-content--enter-after-exit > *,
+        .app-content--slide-forward > *,
+        .app-content--slide-back > *
+    ) {
+    animation-play-state: paused !important;
 }
 .page-slide-out * {
     animation: none !important;
@@ -327,7 +343,7 @@
 .month-picker-grid button.selected {
     background: var(--blue);
     color: white;
-    box-shadow: 0 7px 16px rgb(23 105 224 / 22%);
+    box-shadow: 0 7px 16px rgb(var(--blue-rgb) / 22%);
 }
 .month-picker-grid button[data-current='true']::after {
     content: '';
@@ -440,7 +456,7 @@ textarea:focus-visible {
     border-radius: 50%;
     background: var(--blue);
     color: #fff;
-    box-shadow: 0 10px 24px rgb(23 105 224 / 32%);
+    box-shadow: 0 10px 24px rgb(var(--blue-rgb) / 32%);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -459,11 +475,11 @@ textarea:focus-visible {
         forwards;
 }
 .floating-add-button:active {
-    background: #0f5dce;
+    background: var(--blue-pressed);
     transform: scale(0.94);
 }
 .floating-add-button:focus-visible {
-    outline: 3px solid rgb(23 105 224 / 28%);
+    outline: 3px solid rgb(var(--blue-rgb) / 28%);
     outline-offset: 3px;
 }
 @supports (animation-timing-function: linear(0, 1)) {
@@ -558,7 +574,7 @@ textarea:focus-visible {
         place-items: center;
         margin-bottom: 6px;
         border-radius: 50%;
-        background: rgb(23 105 224 / 10%);
+        background: rgb(var(--blue-rgb) / 10%);
         color: var(--blue);
     }
     .rotate-to-portrait-icon svg {

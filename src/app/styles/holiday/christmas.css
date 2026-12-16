@@ -1,0 +1,234 @@
+:root:has(.app-frame[data-holiday='christmas']) {
+    --blue: #1c5f43;
+    --blue-strong: #174f38;
+    --blue-pressed: #174f38;
+    --blue-rgb: 28 95 67;
+    --summary-arc-color: #3c8465;
+    --muted: #5d666e;
+    --strip-button-rim: 0 0 transparent;
+    --holiday-ground: #e4edea;
+    --holiday-planned: #8a5a00;
+    --holiday-planned-switch: #c08a1e;
+    --holiday-available: #12794e;
+    --holiday-headline: #b3262e;
+    --holiday-tint: #e9f3ee;
+    --holiday-tint-soft: #f4f9f6;
+    --holiday-tint-line: #c9ddd3;
+    --holiday-sheet-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 11' preserveAspectRatio='none'%3E%3Cpath d='M0 11C10 10 14 6 28 6S46 3 62 3 80 7 96 6 112 1 132 1 152 5 168 5 186 2 204 2 220 7 236 6 252 3 268 4 296 9 320 11Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+
+.christmas-snow {
+    position: absolute;
+    inset: 0 -24px;
+    animation: christmas-snow-sway 9s ease-in-out infinite alternate;
+}
+.christmas-snow::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--christmas-snow-tile)) 0 0;
+    animation: christmas-snow-fall var(--christmas-snow-duration) linear
+        infinite;
+    will-change: transform;
+}
+.christmas-snow--far {
+    --christmas-snow-tile: 300px;
+    --christmas-snow-duration: 26s;
+}
+.christmas-snow--far::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='300' fill='%23fff' fill-opacity='0.9'%3E%3Ccircle cx='148' cy='21' r='1.6'/%3E%3Ccircle cx='120' cy='34' r='1.8'/%3E%3Ccircle cx='52' cy='59' r='1.7'/%3E%3Ccircle cx='162' cy='78' r='1.6'/%3E%3Ccircle cx='82' cy='85' r='1.3'/%3E%3Ccircle cx='182' cy='113' r='1.6'/%3E%3Ccircle cx='106' cy='139' r='1.7'/%3E%3Ccircle cx='162' cy='152' r='1.7'/%3E%3Ccircle cx='140' cy='160' r='1.7'/%3E%3Ccircle cx='66' cy='190' r='1.2'/%3E%3Ccircle cx='88' cy='206' r='1.8'/%3E%3Ccircle cx='137' cy='222' r='1.9'/%3E%3Ccircle cx='6' cy='249' r='1.4'/%3E%3Ccircle cx='76' cy='264' r='1.6'/%3E%3Ccircle cx='26' cy='289' r='1.6'/%3E%3C/svg%3E");
+}
+.christmas-snow--near {
+    --christmas-snow-tile: 420px;
+    --christmas-snow-duration: 19s;
+    animation-duration: 7s;
+    animation-direction: alternate-reverse;
+}
+.christmas-snow--near::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420' fill='%23fff' fill-opacity='1'%3E%3Ccircle cx='122' cy='22' r='2.6'/%3E%3Ccircle cx='293' cy='65' r='2.2'/%3E%3Ccircle cx='153' cy='86' r='2.8'/%3E%3Ccircle cx='5' cy='114' r='3.5'/%3E%3Ccircle cx='31' cy='157' r='3.5'/%3E%3Ccircle cx='208' cy='190' r='3.6'/%3E%3Ccircle cx='106' cy='236' r='3.0'/%3E%3Ccircle cx='49' cy='254' r='2.6'/%3E%3Ccircle cx='214' cy='304' r='2.2'/%3E%3Ccircle cx='131' cy='336' r='2.4'/%3E%3Ccircle cx='243' cy='373' r='2.2'/%3E%3Ccircle cx='291' cy='387' r='2.4'/%3E%3C/svg%3E");
+}
+.christmas-trees {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 300px;
+}
+@media (max-width: 759.98px) {
+    :root:not([data-side-bar]) .app-main .christmas-trees {
+        bottom: calc(var(--bottom-nav-height) - 26px);
+        box-shadow: 0 110px 0 #fff;
+    }
+}
+.christmas-lights,
+.christmas-bulbs {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 22px;
+    background-repeat: round no-repeat;
+    background-size: 200px 22px;
+}
+.christmas-lights {
+    top: -1px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Cpath d='M0 1Q25 13 50 1Q75 13 100 1Q125 13 150 1Q175 13 200 1' fill='none' stroke='%233f6b57' stroke-width='1.2'/%3E%3Crect x='10.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='12' cy='10.0' rx='2.8' ry='3.7' fill='%238f4a4e'/%3E%3Crect x='36.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='38' cy='10.0' rx='2.8' ry='3.7' fill='%23a08450'/%3E%3Crect x='60.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='62' cy='10.0' rx='2.8' ry='3.7' fill='%23566f96'/%3E%3Crect x='86.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='88' cy='10.0' rx='2.8' ry='3.7' fill='%234b7a65'/%3E%3Crect x='110.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='112' cy='10.0' rx='2.8' ry='3.7' fill='%238f4a4e'/%3E%3Crect x='136.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='138' cy='10.0' rx='2.8' ry='3.7' fill='%23a08450'/%3E%3Crect x='160.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='162' cy='10.0' rx='2.8' ry='3.7' fill='%23566f96'/%3E%3Crect x='186.7' y='4.6' width='2.6' height='3' fill='%233f6b57'/%3E%3Cellipse cx='188' cy='10.0' rx='2.8' ry='3.7' fill='%234b7a65'/%3E%3C/svg%3E");
+}
+.christmas-bulbs {
+    animation: christmas-twinkle 2.6s ease-in-out infinite;
+}
+.christmas-bulbs--a {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Ccircle cx='12' cy='10.0' r='8' fill='%23ff4d57' fill-opacity='.16'/%3E%3Ccircle cx='12' cy='10.0' r='5.6' fill='%23ff4d57' fill-opacity='.28'/%3E%3Cellipse cx='12' cy='10.0' rx='2.9' ry='3.8' fill='%23ff4d57'/%3E%3Cellipse cx='11.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='138' cy='10.0' r='8' fill='%23ffbe45' fill-opacity='.16'/%3E%3Ccircle cx='138' cy='10.0' r='5.6' fill='%23ffbe45' fill-opacity='.28'/%3E%3Cellipse cx='138' cy='10.0' rx='2.9' ry='3.8' fill='%23ffbe45'/%3E%3Cellipse cx='137.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E");
+    animation-duration: 2.6s;
+    animation-delay: 0s;
+}
+.christmas-bulbs--b {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Ccircle cx='38' cy='10.0' r='8' fill='%23ffbe45' fill-opacity='.16'/%3E%3Ccircle cx='38' cy='10.0' r='5.6' fill='%23ffbe45' fill-opacity='.28'/%3E%3Cellipse cx='38' cy='10.0' rx='2.9' ry='3.8' fill='%23ffbe45'/%3E%3Cellipse cx='37.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='188' cy='10.0' r='8' fill='%2335c987' fill-opacity='.16'/%3E%3Ccircle cx='188' cy='10.0' r='5.6' fill='%2335c987' fill-opacity='.28'/%3E%3Cellipse cx='188' cy='10.0' rx='2.9' ry='3.8' fill='%2335c987'/%3E%3Cellipse cx='187.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E");
+    animation-duration: 3.4s;
+    animation-delay: -1.3s;
+}
+.christmas-bulbs--c {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Ccircle cx='62' cy='10.0' r='8' fill='%234f93ff' fill-opacity='.16'/%3E%3Ccircle cx='62' cy='10.0' r='5.6' fill='%234f93ff' fill-opacity='.28'/%3E%3Cellipse cx='62' cy='10.0' rx='2.9' ry='3.8' fill='%234f93ff'/%3E%3Cellipse cx='61.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='112' cy='10.0' r='8' fill='%23ff4d57' fill-opacity='.16'/%3E%3Ccircle cx='112' cy='10.0' r='5.6' fill='%23ff4d57' fill-opacity='.28'/%3E%3Cellipse cx='112' cy='10.0' rx='2.9' ry='3.8' fill='%23ff4d57'/%3E%3Cellipse cx='111.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E");
+    animation-duration: 2.1s;
+    animation-delay: -0.7s;
+}
+.christmas-bulbs--d {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Ccircle cx='88' cy='10.0' r='8' fill='%2335c987' fill-opacity='.16'/%3E%3Ccircle cx='88' cy='10.0' r='5.6' fill='%2335c987' fill-opacity='.28'/%3E%3Cellipse cx='88' cy='10.0' rx='2.9' ry='3.8' fill='%2335c987'/%3E%3Cellipse cx='87.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='162' cy='10.0' r='8' fill='%234f93ff' fill-opacity='.16'/%3E%3Ccircle cx='162' cy='10.0' r='5.6' fill='%234f93ff' fill-opacity='.28'/%3E%3Cellipse cx='162' cy='10.0' rx='2.9' ry='3.8' fill='%234f93ff'/%3E%3Cellipse cx='161.2' cy='8.8' rx='.8' ry='1.2' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E");
+    animation-duration: 2.9s;
+    animation-delay: -2.2s;
+}
+:root:has(.app-frame[data-holiday='christmas'])
+    :is(.summary-card, .line-item-remaining)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='20'%3E%3Cpath d='M0 0H240V9C226 5 214 8 202 12 186 17 170 15 156 10 140 5 128 6 114 12 98 18 82 17 66 11 48 4 22 13 0 9Z' fill='%23e4edea'/%3E%3C/svg%3E")
+        center top repeat-x;
+}
+.christmas-sleigh {
+    position: absolute;
+    z-index: -1;
+    top: 44px;
+    left: 0;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    color: #bdd2c8;
+    pointer-events: none;
+    transform: translateX(-100%);
+    animation: christmas-sleigh 45s linear 2s infinite;
+}
+.christmas-sleigh svg {
+    width: 92px;
+    height: auto;
+    overflow: visible;
+}
+.christmas-outfit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.pull-refresh-dial .christmas-dial {
+    stroke: var(--blue);
+    stroke-width: 1.6;
+    transform: rotate(calc(var(--pull-progress) * 180deg));
+}
+.christmas-piece {
+    position: absolute;
+    top: -30px;
+    left: var(--piece-left);
+    width: var(--piece-size);
+    height: var(--piece-size);
+    fill: none;
+    stroke: #7fb4cf;
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: christmas-piece-fall var(--piece-fall)
+        cubic-bezier(0.3, 0.1, 0.7, 1) var(--piece-delay) both;
+}
+.christmas-piece:nth-child(3n) {
+    stroke: #3c8465;
+}
+.christmas-piece--confetti {
+    width: 7px;
+    height: 13px;
+    border-radius: calc(1px * var(--corner-radius-scale));
+    background: #e2b04a;
+}
+.christmas-piece--confetti:nth-child(3n) {
+    background: #f4dc9b;
+}
+.christmas-piece--confetti:nth-child(4n) {
+    background: #3c8465;
+}
+
+@media (min-width: 1020px) and (min-height: 500.02px) {
+    .christmas-sleigh {
+        top: 28px;
+    }
+    .christmas-sleigh svg {
+        width: 132px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .christmas-sleigh {
+        display: none;
+    }
+}
+
+@keyframes christmas-snow-fall {
+    to {
+        transform: translate3d(0, var(--christmas-snow-tile), 0);
+    }
+}
+@keyframes christmas-snow-sway {
+    from {
+        transform: translate3d(-12px, 0, 0);
+    }
+    to {
+        transform: translate3d(12px, 0, 0);
+    }
+}
+@keyframes christmas-twinkle {
+    0%,
+    38%,
+    100% {
+        opacity: 1;
+    }
+    58%,
+    72% {
+        opacity: 0;
+    }
+}
+@keyframes christmas-sleigh {
+    0% {
+        transform: translate3d(-75%, 10px, 0);
+    }
+    10% {
+        transform: translate3d(0, 0, 0);
+    }
+    20%,
+    100% {
+        transform: translate3d(75%, -6px, 0);
+    }
+}
+@keyframes christmas-piece-fall {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0);
+    }
+    75% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(var(--piece-drift), 88vh, 0)
+            rotate(var(--piece-turn));
+    }
+}

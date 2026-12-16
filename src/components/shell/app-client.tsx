@@ -15,9 +15,12 @@ import type { BudgetMutation } from '@/server/mutation-schema';
 import { AppShell, type AppView } from './app-shell';
 import { AssistantLauncher } from '@/components/assistant/assistant-launcher';
 import { BudgetView } from '@/components/budget/budget-view';
+import { HolidayContext } from '@/components/holiday/holiday-context';
 import { IncomeView } from '@/components/income/income-view';
 import { MonthActionsSheet } from './month-actions-sheet';
 import { optimisticSnapshot } from './optimistic';
+import { writePreferenceCookie } from './preference-cookie';
+import { useHolidayMode } from './use-holiday-mode';
 import { useNotificationTarget } from './use-notification-target';
 import { useSessionRefresh } from './use-session-refresh';
 import { OrganizerView } from '@/components/organize/organizer-view';
@@ -42,20 +45,20 @@ function viewFromPathname(pathname: string, fallback: AppView): AppView {
 
 const organizerHistoryStateKey = 'betterBudgetOrganizerMonth';
 
-function writePreferenceCookie(name: string, value: string) {
-    document.cookie = `${name}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
-}
-
 export function BudgetApp({
     assistantAvailable,
     initialAssistantEnabled,
     initialBudgetAmountView,
+    initialHolidayChoice,
+    initialDate,
     initialSnapshot,
     view
 }: {
     assistantAvailable: boolean;
     initialAssistantEnabled: boolean;
     initialBudgetAmountView: BudgetAmountView;
+    initialHolidayChoice: string | null;
+    initialDate: string;
     initialSnapshot: MonthSnapshot;
     view: AppView;
 }) {
@@ -81,6 +84,7 @@ export function BudgetApp({
     const [assistantEnabled, setAssistantEnabled] = useState(
         initialAssistantEnabled
     );
+    const holiday = useHolidayMode(initialDate, initialHolidayChoice);
     const changeAssistantEnabled = (enabled: boolean) => {
         setAssistantEnabled(enabled);
         writePreferenceCookie(
@@ -239,6 +243,9 @@ export function BudgetApp({
                 assistantAvailable={assistantAvailable}
                 assistantEnabled={assistantEnabled}
                 onAssistantEnabledChange={changeAssistantEnabled}
+                holidayTheme={holiday.theme}
+                holidayEnabled={holiday.active !== null}
+                onHolidayEnabledChange={holiday.setEnabled}
                 onOrganize={openOrganizer}
                 onMessage={(message) => showToast({ message })}
             />
@@ -256,60 +263,64 @@ export function BudgetApp({
         );
 
     return (
-        <AppShell
-            view={activeView}
-            monthKey={snapshot.monthKey}
-            monthLabel={snapshot.label}
-            onViewChange={navigateView}
-            onMonthActions={() => setMonthActionsOpen(true)}
-            onRefresh={refreshMonth}
-            online={online}
-            syncing={syncing}
-            mutationPending={budgetMutation.isPending}
-            floating={
-                assistantAvailable && assistantEnabled ? (
-                    <AssistantLauncher
-                        monthKey={snapshot.monthKey}
-                        onBeamUp={() => {
-                            changeAssistantEnabled(false);
-                            showToast({
-                                message:
-                                    'Better Buddy flew home. Bring him back in Settings.',
-                                actionLabel: 'Undo',
-                                action: () => changeAssistantEnabled(true)
-                            });
-                        }}
-                    />
-                ) : null
-            }
-        >
-            {content}
-            {settingsSurface ? (
-                <NavigationDetail
-                    backLabel='Settings'
-                    open={activeView === 'organize'}
-                    onOpenChange={(open) => {
-                        if (!open) closeOrganizer();
-                    }}
-                    restoreFocusRef={organizerTriggerRef}
-                    restoreFocusPreferenceRef={organizerRestoreFocusVisibleRef}
-                    title='Organize budget'
-                >
-                    <OrganizerView
-                        snapshot={snapshot}
-                        mutate={mutate}
-                        mutateConfirmed={mutateConfirmed}
-                    />
-                </NavigationDetail>
-            ) : null}
-            <MonthActionsSheet
-                open={monthActionsOpen}
-                onOpenChange={setMonthActionsOpen}
-                snapshot={snapshot}
-                mutate={mutate}
+        <HolidayContext value={holiday.active}>
+            <AppShell
+                view={activeView}
+                monthKey={snapshot.monthKey}
+                monthLabel={snapshot.label}
+                onViewChange={navigateView}
+                onMonthActions={() => setMonthActionsOpen(true)}
+                onRefresh={refreshMonth}
+                online={online}
+                syncing={syncing}
                 mutationPending={budgetMutation.isPending}
-            />
-        </AppShell>
+                floating={
+                    assistantAvailable && assistantEnabled ? (
+                        <AssistantLauncher
+                            monthKey={snapshot.monthKey}
+                            onBeamUp={() => {
+                                changeAssistantEnabled(false);
+                                showToast({
+                                    message:
+                                        'Better Buddy flew home. Bring him back in Settings.',
+                                    actionLabel: 'Undo',
+                                    action: () => changeAssistantEnabled(true)
+                                });
+                            }}
+                        />
+                    ) : null
+                }
+            >
+                {content}
+                {settingsSurface ? (
+                    <NavigationDetail
+                        backLabel='Settings'
+                        open={activeView === 'organize'}
+                        onOpenChange={(open) => {
+                            if (!open) closeOrganizer();
+                        }}
+                        restoreFocusRef={organizerTriggerRef}
+                        restoreFocusPreferenceRef={
+                            organizerRestoreFocusVisibleRef
+                        }
+                        title='Organize budget'
+                    >
+                        <OrganizerView
+                            snapshot={snapshot}
+                            mutate={mutate}
+                            mutateConfirmed={mutateConfirmed}
+                        />
+                    </NavigationDetail>
+                ) : null}
+                <MonthActionsSheet
+                    open={monthActionsOpen}
+                    onOpenChange={setMonthActionsOpen}
+                    snapshot={snapshot}
+                    mutate={mutate}
+                    mutationPending={budgetMutation.isPending}
+                />
+            </AppShell>
+        </HolidayContext>
     );
 }
 

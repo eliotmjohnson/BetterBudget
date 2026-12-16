@@ -14,4 +14,6 @@
 @import './styles/assistant-ship.css';
 @import './styles/hold-menu.css';
 @import './styles/currency-calculator.css';
+@import './styles/holiday/base.css';
+@import './styles/holiday/christmas.css';
 @import './styles/responsive-motion.css';

@@ -67,6 +67,7 @@ release rather than an incompatibility.
   transaction split can likewise fill with what's left.
 - **Calculator math** in every money field, such as `$120.00 + 5`, with
   exact cents and an operator bar above the iOS number pad.
+- **Holiday mode**, a Christmas theme with snow, trees, lights, Santa hats, and a countdown, turned on per device in Settings from November 1 through January 1. The choice is stored in the `better-budget-holiday-v1` cookie and resets each season.
 - A **touch-and-hold menu** on transactions with Edit, Duplicate, and Delete.
 - Items with carryover on show the logo coin at the end of their progress bar.
 - **Bill reminders**: turn on **Bill reminder** in a line item's detail, pick
@@ -1038,13 +1039,14 @@ The database CLI scripts intentionally set the `react-server` Node condition bec
 │   ├── components/assistant/      Floating assistant button and chat sheet
 │   ├── components/auth/           Sign-in form
 │   ├── components/budget/         Budget page views and sheets
+│   ├── components/holiday/        Holiday mode themes
 │   ├── components/income/         Income page views, forms, and detail
 │   ├── components/organize/       Category/item organizer
 │   ├── components/transactions/   Activity list and add/edit flow
 │   ├── components/settings/       Settings page
 │   ├── components/shell/          App shell, query lifecycle, optimistic patches
 │   ├── components/shared/         Primitives more than one view needs
-│   ├── components/ui/             Sheet, gesture, sortable, hold-menu, input, and corner primitives
+│   ├── components/ui/             Sheet, gesture, sortable, hold-menu, and input primitives
 │   ├── db/                        Drizzle schema, adapters, migrations, seed
 │   ├── domain/                    Exact money, calculations, and shared types
 │   ├── lib/                       Authentication and supporting libraries
@@ -1069,16 +1071,11 @@ independently scrolling body, and downward drag-to-dismiss on mobile.
 Budget-item and income-source details push over the page from the right on
 mobile and remain centered modals on desktop.
 
-Corners are continuous (iOS-style, curvature-smoothed), tuned by three tokens
-in `src/app/styles/tokens.css`. Chromium draws them natively for every rounded
-element through CSS `corner-shape`; Safari does not support it yet, so on iOS
-the tab bar, summary cards, sheets, and button-style controls get the same
-curve from `src/components/ui/continuous-corners/`, and everything else keeps
-plain rounded corners until WebKit ships `corner-shape`. The one exception is
-the mobile tab bar and its lens, which use the script everywhere because their
-light-catching rim is drawn from its outline. Setting
-`--corner-superellipse: 1`, `--corner-extent: 1`, and `--capsule-smoothing: 0`
-turns the effect off everywhere without a code change.
+Corners are continuous (iOS-style, curvature-smoothed) for everything that is
+not a circle or a pill (the tab bar and switches get smoothed pill ends), drawn by CSS `corner-shape` and tuned by tokens in
+`src/app/styles/tokens.css`. That needs Chromium or Safari 27.3 or later; older
+browsers show plain rounded corners. Setting `--corner-superellipse: 1` and
+`--corner-extent: 1` turns the effect off without a code change.
 
 Bill reminders use Web Push through a push-only service worker,
 `public/sw.js`, registered when a device turns on **Settings →

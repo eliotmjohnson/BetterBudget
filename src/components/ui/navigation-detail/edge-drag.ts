@@ -29,7 +29,7 @@ const settleDuration = 500;
 const dismissDistance = 150;
 const flickDistance = 24;
 const flickVelocity = 0.55;
-const restingParallaxRatio = 0.25;
+const restingParallaxRatio = 0.3;
 const translateX = (distance: number) => `translate3d(${distance}px, 0, 0)`;
 
 function findAppFrame() {

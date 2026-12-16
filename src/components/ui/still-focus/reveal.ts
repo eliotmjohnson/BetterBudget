@@ -75,12 +75,13 @@ function settledBottom(scroller: HTMLElement) {
     );
 }
 
-/** Whether `animation` is a sheet's `sheet-in` entrance, still running. */
+/** Whether `animation` is a sheet's `sheet-in` entrance, held or running. */
 function isSheetEntrance(animation: Animation) {
     return (
         animation instanceof CSSAnimation &&
         animation.animationName === 'sheet-in' &&
-        isRunningFiniteAnimation(animation)
+        (animation.playState === 'paused' ||
+            isRunningFiniteAnimation(animation))
     );
 }
 

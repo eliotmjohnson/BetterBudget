@@ -2,6 +2,10 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, X } from 'lucide-react';
+import {
+    HolidayBackdrop,
+    HolidayTrim
+} from '@/components/holiday/holiday-slot';
 import { isCalculatorBarTarget } from '@/components/ui/currency-input/operator-bar';
 import { isToastTarget } from '@/components/ui/toast-provider';
 import {
@@ -25,6 +29,7 @@ import {
 } from './edge-drag';
 import { scrollToTopOnHeaderTap } from '@/components/ui/scroll-to-top';
 import { useSideBar } from '@/components/ui/side-bar';
+import { whenFramesSettle } from '@/components/ui/when-frames-settle';
 import { setupHeaderCover } from './header-cover';
 import { clearSummaryMotion, setupSummaryMotion } from './summary-motion';
 import {
@@ -112,14 +117,13 @@ export function NavigationDetail({
     const gestureReadyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
         null
     );
-    const enterFrameRef = useRef<number | null>(null);
-    const cancelEnterFrame = () => {
-        if (enterFrameRef.current === null) return;
-        cancelAnimationFrame(enterFrameRef.current);
-        enterFrameRef.current = null;
+    const cancelHoldRef = useRef<(() => void) | null>(null);
+    const cancelHold = () => {
+        cancelHoldRef.current?.();
+        cancelHoldRef.current = null;
     };
     const startEntrance = () => {
-        enterFrameRef.current = null;
+        cancelHoldRef.current = null;
         document.body.dataset.navigationDetailState = 'open';
         const reducedMotion = window.matchMedia(
             '(prefers-reduced-motion: reduce)'
@@ -132,6 +136,10 @@ export function NavigationDetail({
             },
             reducedMotion ? 0 : gestureReadyDelay
         );
+    };
+    const startExit = () => {
+        cancelHoldRef.current = null;
+        document.body.dataset.navigationDetailState = 'closed';
     };
     const setContentRef = useCallback((element: HTMLDivElement | null) => {
         contentRef.current = element;
@@ -152,7 +160,7 @@ export function NavigationDetail({
             clearTimeout(gestureReadyTimerRef.current);
             gestureReadyTimerRef.current = null;
         }
-        cancelEnterFrame();
+        cancelHold();
 
         if (open) {
             activeRef.current = true;
@@ -164,9 +172,8 @@ export function NavigationDetail({
                 '--navigation-detail-dismiss-duration'
             );
             clearLayerMotion(document.querySelector<HTMLElement>('.app-frame'));
-            enterFrameRef.current = requestAnimationFrame(() => {
-                enterFrameRef.current = requestAnimationFrame(startEntrance);
-            });
+            document.body.dataset.navigationDetailState = 'opening';
+            cancelHoldRef.current = whenFramesSettle(startEntrance);
         } else if (activeRef.current) {
             dragRef.current = null;
             gestureReadyRef.current = false;
@@ -178,7 +185,8 @@ export function NavigationDetail({
             clearLayerMotion(contentRef.current);
             delete document.body.dataset.navigationDetailSettling;
             clearLayerMotion(document.querySelector<HTMLElement>('.app-frame'));
-            document.body.dataset.navigationDetailState = 'closed';
+            if (document.body.dataset.navigationDetailState === 'open')
+                cancelHoldRef.current = whenFramesSettle(startExit);
         }
     }, [open]);
 
@@ -233,8 +241,7 @@ export function NavigationDetail({
                 clearTimeout(motionCleanupTimerRef.current);
             if (gestureReadyTimerRef.current)
                 clearTimeout(gestureReadyTimerRef.current);
-            if (enterFrameRef.current !== null)
-                cancelAnimationFrame(enterFrameRef.current);
+            cancelHoldRef.current?.();
             clearTitleMotion(contentRef.current);
             clearSummaryMotion(contentRef.current);
             clearBaseMotion();
@@ -338,6 +345,7 @@ export function NavigationDetail({
                         finishDrag(dragContext(), event, true)
                     }
                 >
+                    <HolidayBackdrop />
                     <div
                         className='navigation-detail-handle'
                         aria-hidden='true'
@@ -424,6 +432,7 @@ export function NavigationDetail({
                             <X size={22} strokeWidth={2} />
                         </Dialog.Close>
                     </header>
+                    <HolidayTrim />
                     {hasSummary ? (
                         <div
                             ref={summaryRef}

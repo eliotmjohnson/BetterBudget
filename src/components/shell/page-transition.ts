@@ -4,11 +4,11 @@ import { useLayoutEffect, type RefObject } from 'react';
 import type { MonthKey } from '@/domain/money';
 import type { AppView } from './app-shell';
 import {
-    captureMonthSlide,
-    discardMonthSlide,
-    hasMonthSlideCapture,
-    playMonthSlide
-} from './month-slide';
+    captureOutgoingPage,
+    discardOutgoingPage,
+    hasOutgoingPage,
+    playOutgoingPage
+} from './outgoing-page';
 
 const navigation = {
     // Route changes remount the shell, so the navigation that produced the
@@ -20,12 +20,23 @@ const navigation = {
 
 export function beginArrowMonthChange(monthKey: MonthKey) {
     navigation.fromArrow = true;
-    captureMonthSlide(monthKey);
+    captureOutgoingPage(monthKey);
 }
 
 export function beginPickerMonthChange() {
     navigation.fromArrow = false;
-    discardMonthSlide();
+    discardOutgoingPage();
+}
+
+/**
+ * Keeps a copy of the tab being left so it can fade out under the next one.
+ * Organize covers its tab, so leaving from there has nothing to fade.
+ */
+export function beginTabChange(view: AppView) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (still || view === 'organize') discardOutgoingPage();
+    else captureOutgoingPage(view);
 }
 
 export function usePageTransition(
@@ -46,18 +57,21 @@ export function usePageTransition(
         if (!content || fromView === null || fromMonthKey === null) return;
         if (fromView === view && fromMonthKey === monthKey) return;
         if (fromView !== view) {
-            discardMonthSlide();
+            if (hasOutgoingPage(fromView)) {
+                content.classList.add('app-content--enter-after-exit');
+                playOutgoingPage('fade', fromView);
+            } else discardOutgoingPage();
 
             return;
         }
         if (view === 'settings') {
             content.classList.remove('app-content--enter');
-            discardMonthSlide();
+            discardOutgoingPage();
 
             return;
         }
-        if (!fromArrow || !hasMonthSlideCapture(fromMonthKey)) {
-            discardMonthSlide();
+        if (!fromArrow || !hasOutgoingPage(fromMonthKey)) {
+            discardOutgoingPage();
 
             return;
         }
@@ -66,6 +80,6 @@ export function usePageTransition(
 
         content.classList.remove('app-content--enter');
         content.classList.add(`app-content--slide-${direction}`);
-        playMonthSlide(direction, fromMonthKey);
+        playOutgoingPage(direction, fromMonthKey);
     }, [contentRef, view, monthKey]);
 }

@@ -21,9 +21,10 @@ export function clearSummaryMotion(content: HTMLElement | null) {
 
     for (const property of rangeProperties)
         content.style.removeProperty(property);
-    content
-        .querySelector<HTMLElement>('.navigation-detail-summary')
-        ?.style.removeProperty(progressProperty);
+    for (const element of content.querySelectorAll<HTMLElement>(
+        '.navigation-detail-summary, .holiday-trim-rail'
+    ))
+        element.style.removeProperty(progressProperty);
 }
 
 function measureSummaryRange(
@@ -85,6 +86,9 @@ export function setupSummaryMotion(
     if (!body || !content || !header || !summary) return;
 
     return trackDockedSummary({
+        followers: [
+            ...content.querySelectorAll<HTMLElement>('.holiday-trim-rail')
+        ],
         measure: () => measureSummaryRange(body, content, header),
         media: mobileMedia,
         observed: [

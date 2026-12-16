@@ -6,6 +6,7 @@ import { APP_DESCRIPTION, APP_NAME } from '@/domain/app-info';
 import { iosStartupImages } from './ios-startup-images';
 import {
     islandSideScript,
+    launchRevealScript,
     safeAreaLaunchScript,
     viewportFloorScript
 } from './safe-area-launch';
@@ -64,6 +65,9 @@ export default function RootLayout({
     return (
         <html lang='en' suppressHydrationWarning>
             <head>
+                <script
+                    dangerouslySetInnerHTML={{ __html: launchRevealScript }}
+                />
                 <script
                     dangerouslySetInnerHTML={{ __html: safeAreaLaunchScript }}
                 />

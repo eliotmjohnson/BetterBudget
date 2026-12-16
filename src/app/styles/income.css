@@ -108,7 +108,7 @@
 }
 .income-source-expected-input:focus-visible {
     border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgb(23 105 224 / 14%);
+    box-shadow: 0 0 0 3px rgb(var(--blue-rgb) / 14%);
 }
 .income-source-appearance-action {
     color: var(--muted);

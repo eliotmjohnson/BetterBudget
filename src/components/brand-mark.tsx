@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { HolidaySlot } from '@/components/holiday/holiday-slot';
 import { cn } from '@/lib/utils';
 
 export const brandCoinDollarCurve =
@@ -7,9 +8,11 @@ export const brandCoinDollarStem = 'M742 638v140';
 
 export function BrandMark({
     compact = false,
+    festive = false,
     className
 }: {
     compact?: boolean;
+    festive?: boolean;
     className?: string;
 }) {
     const gradientId = useId().replaceAll(':', '');
@@ -110,6 +113,7 @@ export function BrandMark({
                     strokeWidth='23'
                     strokeLinecap='round'
                 />
+                {festive ? <HolidaySlot name='LogoAccessory' /> : null}
             </svg>
             {compact ? null : (
                 <span className='brand-wordmark'>Better Budget</span>

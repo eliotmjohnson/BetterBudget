@@ -1,5 +1,6 @@
 'use client';
 
+import { HolidaySlot } from '@/components/holiday/holiday-slot';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
     cancelOverscrollObserver,
@@ -153,10 +154,25 @@ export function PullToRefresh({
 function PullDial() {
     return (
         <span className='pull-refresh-dial'>
-            <svg viewBox='0 0 30 30'>
-                <circle className='pull-refresh-track' cx='15' cy='15' r='11' />
-                <circle className='pull-refresh-arc' cx='15' cy='15' r='11' />
-            </svg>
+            <HolidaySlot
+                name='PullDial'
+                fallback={
+                    <svg viewBox='0 0 30 30'>
+                        <circle
+                            className='pull-refresh-track'
+                            cx='15'
+                            cy='15'
+                            r='11'
+                        />
+                        <circle
+                            className='pull-refresh-arc'
+                            cx='15'
+                            cy='15'
+                            r='11'
+                        />
+                    </svg>
+                }
+            />
         </span>
     );
 }

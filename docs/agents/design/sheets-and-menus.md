@@ -13,34 +13,31 @@ All sheets share the same interaction contract: a slight iOS-style dim
 with the sheet and, during a mobile drag, lightens in proportion to how far the
 sheet has been pulled down, easing back on settle and out on dismissal with the
 sheet's own exit curve (`exitMotion` returns it). Mounting a sheet can cost
-several frames, which would consume most of a 0.6 s expo-out fade before its
-first paint and make the dim pop in, so the overlay's fade-in stays paused until
-`data-entered` is set two animation frames after opening, the same deferral the
-navigation-detail entrance uses. The sheet's own `sheet-in` slide starts on
-mount. On the folded iPhone Duo, `keepDrawingDuringEntrance` in
-`src/components/ui/sheet-entrance.ts` does two things, both found by logging
-frame timings from the device to the development server. It rewinds the slide to
-its start on its first animation frame: focusing a field as a sheet opens, as
-Add transaction does for its amount, resolves the sheet's style and starts its
-clock before the rest of the opening's work, so its first drawn frame was
-already 60 to 70 % of the way up, which read as a jerk; nothing of the sheet is
-drawn before that frame, so the rewind is never seen. It then requests a frame
-on every frame until the slide ends: iOS runs the slide without the page and
-drew contents that started below the screen, such as Add split's or Restore's
-long item list, only at the page's next update, often as the sheet landed, so it
-slid up blank, in production builds too. Holding the slide for `data-entered`
-instead (paused below the screen or drawn in place at `opacity: 0.001`) left the
-contents blank. The sheet overlay reaches a full `--viewport-height` past the
-top and bottom edges of the screen, because iOS shifts fixed layers down for a
-frame or two as a sheet field takes focus and a flat-edged dim left an undimmed
-band across the status bar. Taps outside the screen never reach the overlay, so
-outside-tap dismissal is unchanged. Line-item, income-source, and organizer
-details dim the page behind them with the same overlay at every width: on phones
-it darkens the parallaxed Budget layer during the push, holds its fade until
+several frames, which would consume much of the fade before its first paint and
+make the dim pop in, and focusing a field as a sheet opens, as Add transaction
+does for its amount, starts the slide's clock before the rest of the opening's
+work. So the slide and the dim both stay paused until `releaseEntrance` in
+`src/components/ui/sheet-entrance.ts` sets `data-entered`, once
+`whenFramesSettle` (`navigation-detail.md`) sees the page drawing on time. Do
+not rewind a slide that is already running instead: on a Duo recording and in
+the simulator iOS drew the sheet fully open for a frame at each rewind. On the
+folded Duo `releaseEntrance` also requests a frame on every frame until the
+slide ends: iOS runs the slide without the page and drew contents that started
+below the screen, such as Add split's or Restore's long item list, only at the
+page's next update, so the sheet slid up blank. Holding the slide without that
+loop left it blank too, so keep both. The sheet overlay reaches a full
+`--viewport-height` past the top and bottom edges of the screen, because iOS
+shifts fixed layers down for a frame or two as a sheet field takes focus and a
+flat-edged dim left an undimmed band across the status bar. Taps outside the
+screen never reach the overlay, so outside-tap dismissal is unchanged.
+Line-item, income-source, and organizer details dim the page behind them with
+the same overlay at every width: on phones it darkens the parallaxed Budget
+layer during the push, holds its fade until
 `data-navigation-detail-state='open'`, and follows the left-edge swipe in
-`edge-drag.ts`, 0.6 s `cubic-bezier(0.29, 1, 0.29, 1)` entrance, 0.45 s
-`cubic-bezier(0.4, 1, 0.4, 1)` exit, and mobile downward drag-to-dismiss with
-distance, velocity, and projected-distance thresholds.
+`edge-drag.ts`, 0.45 s entrance and exit on `--sheet-curve`
+(`cubic-bezier(0.29, 0.456, 0.096, 1)`, matched to a native iOS sheet;
+`navigation-detail.md` holds the measurements), and mobile downward
+drag-to-dismiss with distance, velocity, and projected-distance thresholds.
 
 ### Drag and dismissal
 
@@ -51,13 +48,18 @@ velocity and the speed-matched exit come from the same helpers in
 `src/components/ui/gesture-release.ts`, and the exit `transition` is written
 inline on the sheet. A drag that starts during the entrance or a settle picks up
 from the sheet's rendered offset. A released drag that does not dismiss settles
-back over 0.38 s. The close control, Escape, and an outside tap keep the 0.45 s
-exit, on `cubic-bezier(0.45, 0, 0.25, 1)` for both the sheet and its dim, the
-curve the Better Buddy chat closes on. It starts from rest and speeds up as the
-sheet leaves; do not use the entrance family's front-loaded curve for the exit,
-which reads as the sheet snapping shut. A drag dismissal is unaffected, because
-it writes its own speed-matched transition and ends the keyframe exit in 1 ms.
-Desktop modals keep their own fade-and-scale close.
+back over 0.38 s. The close control, Escape, and an outside tap use
+`--sheet-curve` over 0.45 s for both the sheet and its dim, as a native sheet
+closes on the spring it opened on. It starts from rest; a front-loaded curve
+here read as the sheet snapping shut. The Better Buddy chat keeps its own slower
+close (`assistant.md`). A drag dismissal is unaffected, because it writes its
+own speed-matched transition and ends the keyframe exit in 1 ms. Desktop modals
+keep their own fade-and-scale close.
+
+Every close waits the same way before it moves: the exit of the sheet and its
+dim stays paused in place until `releaseExit` sets `data-leaving`, so the work
+of closing cannot use up the start of the slide. A drag dismissal sets
+`data-leaving` itself, since its own exit has already finished.
 
 A sheet's content must not change while it closes. Drive `open` from its own
 boolean and clear the data the sheet renders in `onExitComplete`, as Move money
@@ -238,19 +240,22 @@ edge by up to 95 pt in the first frames, so every sheet has a white shield
 the screen in front of its body and footer, whose height follows the keyboard's
 cover on its own transition. Rising, it starts 24 ms into the keyboard's curve,
 which keeps its top at most about 22 pt ahead of the keyboard's edge and never
-behind it; lowering, it starts 8 ms into the keyboard's curve, never ahead of
-the keyboard and at most about 15 pt behind it, because the body behind it is
-already back at full length. The shield is a fixed layer beside the sheet in the
-same Radix portal, not a child of it: `.sheet-content` clips its children to its
-own height, so a shield inside a growing sheet could not reach above the sheet's
-top. The content's `data-keyboard-shield-id` names its shield (`useId` in
-`sheet.tsx`). The shield is pinned by its top edge like the half sheets
-(`top: var(--viewport-height)`, `translate: 0 -100%`) and shares the sheet's
-`z-index` and `data-layer`, painting above its sheet by coming after it, and
-below the calculator bar. Because it does not move with the sheet's transform,
-it stays under the keyboard while a sheet is dragged, and `useKeyboardFit`
-lowers it with the keyboard even while the sheet is dragging, springing back, or
-swiped away, when it leaves the inset alone; it unmounts with the sheet.
+behind it. While its sheet is still sliding in, as when Add transaction opens
+with its amount focused, `capShield` also keeps it 44 px below the sheet's top,
+or it rose ahead of the sheet as a bare white block. Lowering, it starts 8 ms
+into the keyboard's curve, never ahead of the keyboard and at most about 15 pt
+behind it, because the body behind it is already back at full length. The shield
+is a fixed layer beside the sheet in the same Radix portal, not a child of it:
+`.sheet-content` clips its children to its own height, so a shield inside a
+growing sheet could not reach above the sheet's top. The content's
+`data-keyboard-shield-id` names its shield (`useId` in `sheet.tsx`). The shield
+is pinned by its top edge like the half sheets (`top: var(--viewport-height)`,
+`translate: 0 -100%`) and shares the sheet's `z-index` and `data-layer`,
+painting above its sheet by coming after it, and below the calculator bar.
+Because it does not move with the sheet's transform, it stays under the keyboard
+while a sheet is dragged, and `useKeyboardFit` lowers it with the keyboard even
+while the sheet is dragging, springing back, or swiped away, when it leaves the
+inset alone; it unmounts with the sheet.
 
 **Re-checks.** The fit re-checks on every `visualViewport` resize and scroll and
 on `focusout` (iOS moves the layout viewport down to meet the keyboard as a
@@ -363,9 +368,8 @@ swaps back pixel for pixel.
 Placement (`layout.ts`) puts the panel below the row, above it when below does
 not fit, and otherwise slides the clone up so both fit, all within the layer's
 padding, which is the safe-area insets or 12 px. The panel carries no
-`backdrop-filter`, because its continuous-corner clip-path would make it a
-backdrop root and blank the blur; it is a near-opaque surface over the
-already-blurred page instead.
+`backdrop-filter`; it is a near-opaque surface over the already-blurred page
+instead.
 
 ### Held-finger selection
 

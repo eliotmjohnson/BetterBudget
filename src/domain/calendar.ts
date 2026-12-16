@@ -68,3 +68,8 @@ export function appDateTime(now = new Date()): { date: string; hour: number } {
         hour
     };
 }
+
+/** Whole days from one `YYYY-MM-DD` date to another, negative when past. */
+export function daysUntil(from: string, to: string) {
+    return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}

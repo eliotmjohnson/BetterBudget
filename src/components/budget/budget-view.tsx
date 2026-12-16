@@ -34,6 +34,7 @@ import {
 import { EditItemDetails } from './budget-item-editors';
 import { BudgetCategorySection } from './budget-category-section';
 import { BudgetRail } from './budget-rail';
+import { HolidayBalanced } from '@/components/holiday/holiday-celebration';
 import { BudgetSummaryCard } from './budget-summary-card';
 import { useBudgetStructureEditor } from './budget-structure-editor';
 import { BudgetStructureSheets } from './budget-structure-sheets';
@@ -200,6 +201,13 @@ export function BudgetView({
             />
             <div className='budget-main'>
                 <BudgetSummaryCard snapshot={snapshot} />
+                <HolidayBalanced
+                    key={snapshot.monthKey}
+                    balanced={
+                        snapshot.summary.leftToBudgetCents === '0' &&
+                        snapshot.summary.plannedCents !== '0'
+                    }
+                />
                 {snapshot.categories.length === 0 ? (
                     <div className='budget-empty-month'>
                         <div

@@ -1,12 +1,16 @@
 'use client';
 
-export type MonthSlideDirection = 'forward' | 'back';
+import { whenFramesSettle } from '../ui/when-frames-settle';
 
-const SLIDE_CLEANUP_MS = 1600;
+/** How the page leaves: sliding with a month change, or fading with a tab. */
+export type OutgoingMotion = 'forward' | 'back' | 'fade';
 
-type MonthSlideCapture = {
+const CLEANUP_MS = 1600;
+
+type OutgoingPage = {
     content: HTMLElement;
-    sourceMonthKey: string;
+    source: string;
+    opacity: string;
     top: number;
     left: number;
     width: number;
@@ -15,8 +19,9 @@ type MonthSlideCapture = {
     floating: HTMLElement | null;
 };
 
-let capture: MonthSlideCapture | null = null;
+let capture: OutgoingPage | null = null;
 let activeLayer: HTMLElement | null = null;
+let releasePages: (() => void) | null = null;
 
 /**
  * Copies each `data-scroll-progress` element's current progress onto its
@@ -42,8 +47,9 @@ function freezeScrollProgress(content: HTMLElement, clone: HTMLElement) {
 
 /**
  * Pins each `content-visibility: auto` element of the clone to the height the
- * live one has now; the intrinsic size excludes padding and borders. A fresh clone has no remembered sizes, so its off-screen
- * sections would fall back to their placeholder height and shorten the page.
+ * live one has now; the intrinsic size excludes padding and borders. A fresh
+ * clone has no remembered sizes, so its off-screen sections would fall back to
+ * their placeholder height and shorten the page.
  */
 function freezeIntrinsicSizes(content: HTMLElement, clone: HTMLElement) {
     const live = content.querySelectorAll<HTMLElement>('*');
@@ -93,7 +99,21 @@ function cloneFloatingAction(contentRect: DOMRect) {
     return clone;
 }
 
-export function captureMonthSlide(sourceMonthKey: string) {
+/**
+ * How far in the page has faded, so a tab left while it is still entering
+ * fades out from there instead of flashing to full strength first.
+ */
+function enteredOpacity(content: HTMLElement) {
+    const screen = content.querySelector(':scope > .screen');
+
+    return screen ? getComputedStyle(screen).opacity : '1';
+}
+
+/**
+ * Takes a still copy of the page on screen, to be animated away once the page
+ * that replaces it is in place. `source` names the month or tab being left.
+ */
+export function captureOutgoingPage(source: string) {
     const content = document.querySelector('.app-content');
 
     if (!(content instanceof HTMLElement)) return;
@@ -107,7 +127,8 @@ export function captureMonthSlide(sourceMonthKey: string) {
     freezeIntrinsicSizes(content, clone);
     capture = {
         content: clone,
-        sourceMonthKey,
+        source,
+        opacity: enteredOpacity(content),
         top: rect.top,
         left: rect.left,
         width: rect.width,
@@ -117,23 +138,39 @@ export function captureMonthSlide(sourceMonthKey: string) {
     };
 }
 
-export function discardMonthSlide() {
+/**
+ * Holds both pages still until the page draws on time, so the work of showing
+ * the new page cannot use up the start of the slide. Both wait on the one
+ * `data-page-held` mark and so leave together. Returns a release.
+ */
+function holdPages() {
+    const root = document.documentElement;
+    const letGo = () => root.removeAttribute('data-page-held');
+    const cancelHold = whenFramesSettle(letGo);
+
+    root.setAttribute('data-page-held', '');
+
+    return () => {
+        cancelHold();
+        letGo();
+    };
+}
+
+export function discardOutgoingPage() {
     capture = null;
 }
 
-export function hasMonthSlideCapture(sourceMonthKey: string) {
-    return capture?.sourceMonthKey === sourceMonthKey;
+export function hasOutgoingPage(source: string) {
+    return capture?.source === source;
 }
 
-export function playMonthSlide(
-    direction: MonthSlideDirection,
-    sourceMonthKey: string
-) {
+export function playOutgoingPage(motion: OutgoingMotion, source: string) {
     const pending = capture;
 
     capture = null;
-    if (!pending || pending.sourceMonthKey !== sourceMonthKey) return;
+    if (!pending || pending.source !== source) return;
     activeLayer?.remove();
+    releasePages?.();
 
     const layer = document.createElement('div');
     let cleanupTimer = 0;
@@ -143,7 +180,8 @@ export function playMonthSlide(
         layer.remove();
     };
 
-    layer.className = `page-slide-layer page-slide-layer--${direction}`;
+    layer.className = `page-slide-layer page-slide-layer--${motion}`;
+    layer.style.setProperty('--page-exit-opacity', pending.opacity);
     layer.setAttribute('aria-hidden', 'true');
     layer.setAttribute('inert', '');
     layer.style.top = `${pending.top}px`;
@@ -165,5 +203,6 @@ export function playMonthSlide(
 
     pending.content.scrollTop = pending.scrollTop;
     activeLayer = layer;
-    cleanupTimer = window.setTimeout(finish, SLIDE_CLEANUP_MS);
+    releasePages = holdPages();
+    cleanupTimer = window.setTimeout(finish, CLEANUP_MS);
 }

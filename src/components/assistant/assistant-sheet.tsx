@@ -9,6 +9,7 @@ import {
     type ReactNode,
     type RefObject
 } from 'react';
+import { useHoliday } from '@/components/holiday/holiday-context';
 import { Sheet } from '@/components/ui/sheet';
 import { focusKeepingPress, StillTextarea } from '@/components/ui/still-focus';
 import { BetterBuddyFigure } from './better-buddy-figure';
@@ -76,6 +77,8 @@ export function AssistantSheet({
     onReset: () => void;
 }) {
     const [draft, setDraft] = useState('');
+    const holiday = useHoliday();
+    const greeting = holiday?.theme.buddyGreeting?.(holiday.date);
     const jumpToEnd = useCallback((node: HTMLDivElement | null) => {
         const body = node?.closest<HTMLElement>('.sheet-body');
 
@@ -126,10 +129,13 @@ export function AssistantSheet({
                 {transcript.length === 0 ? (
                     <div className='assistant-empty'>
                         <p>
-                            <strong>Hi, I’m Better Buddy.</strong> Ask about
-                            your budget, or tell me what to change. I can add
-                            transactions and income, set planned amounts, and
-                            add or rename categories and items.
+                            <strong>
+                                {greeting ? `${greeting} I` : 'Hi, I'}’m Better
+                                Buddy.
+                            </strong>{' '}
+                            Ask about your budget, or tell me what to change. I
+                            can add transactions and income, set planned
+                            amounts, and add or rename categories and items.
                         </p>
                         <div className='assistant-suggestions'>
                             {suggestions.map((suggestion) => (

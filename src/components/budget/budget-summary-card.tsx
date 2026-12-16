@@ -1,13 +1,17 @@
 'use client';
 
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import type { MonthSnapshot } from '@/domain/types';
 import {
     fitAmountStyle,
     money,
     spentView
 } from '@/components/shared/budget-view-helpers';
-import { useContinuousCorners } from '@/components/ui/continuous-corners';
+import { useHoliday } from '@/components/holiday/holiday-context';
+import {
+    HolidayBoundary,
+    HolidaySlot
+} from '@/components/holiday/holiday-slot';
 import { remainingAvailableProgress } from './budget-category-section';
 
 export function budgetBalanceView(snapshot: MonthSnapshot) {
@@ -43,8 +47,9 @@ export function summaryArcProgress(snapshot: MonthSnapshot) {
 }
 
 export function BudgetSummaryCard({ snapshot }: { snapshot: MonthSnapshot }) {
+    const ArcPaint = useHoliday()?.theme.ArcPaint;
+    const arcPaintId = useId().replaceAll(':', '');
     const summaryArcProgressRef = useRef<SVGPathElement>(null);
-    const [cornersRef] = useContinuousCorners<HTMLDivElement>();
     const {
         isOverBudget,
         label: budgetBalanceLabel,
@@ -107,13 +112,21 @@ export function BudgetSummaryCard({ snapshot }: { snapshot: MonthSnapshot }) {
     }, [progress]);
 
     return (
-        <div ref={cornersRef} className='summary-card budget-summary'>
+        <div className='summary-card budget-summary'>
+            <HolidaySlot name='SummaryScene' />
             <div className='summary-arc' style={summaryArcStyle}>
                 <svg
                     viewBox='0 0 232 118'
                     preserveAspectRatio='none'
                     aria-hidden='true'
                 >
+                    {ArcPaint ? (
+                        <HolidayBoundary>
+                            <defs>
+                                <ArcPaint id={arcPaintId} />
+                            </defs>
+                        </HolidayBoundary>
+                    ) : null}
                     <path
                         d={summaryArcTrack}
                         pathLength='100'
@@ -129,7 +142,11 @@ export function BudgetSummaryCard({ snapshot }: { snapshot: MonthSnapshot }) {
                             className='summary-arc-progress'
                             d={summaryArcProgressPath}
                             fill='none'
-                            stroke='#5a91ed'
+                            stroke={
+                                ArcPaint
+                                    ? `url(#${arcPaintId}) var(--summary-arc-color)`
+                                    : 'var(--summary-arc-color)'
+                            }
                             strokeWidth='18'
                             strokeLinecap='round'
                             vectorEffect='non-scaling-stroke'

@@ -175,3 +175,21 @@ export const islandSideScript = `(() => {
     if (screen.orientation) screen.orientation.addEventListener('change', remark);
     else window.addEventListener('orientationchange', remark);
 })();`;
+
+/**
+ * Inline head script that marks `html` with `data-launching` until the app's
+ * first frame has faded in from the launch screen's white (`launch-reveal`),
+ * so the whole page does not appear at once behind the fading logo. Screens
+ * the app opens later, such as another month, do not fade from white.
+ */
+export const launchRevealScript = `(() => {
+    const root = document.documentElement;
+    const finish = (event) => {
+        if (event.animationName !== 'launch-reveal') return;
+        root.removeAttribute('data-launching');
+        document.removeEventListener('animationend', finish);
+    };
+
+    root.setAttribute('data-launching', '');
+    document.addEventListener('animationend', finish);
+})();`;

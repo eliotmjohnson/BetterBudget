@@ -20,3 +20,16 @@ export function parseAssistantPreference(
 ): boolean {
     return value !== 'off';
 }
+
+export const HOLIDAY_PREFERENCE_COOKIE = 'better-budget-holiday-v1';
+
+/**
+ * The key of the season a device turned its holiday theme on for, or `null`.
+ * The cookie holds that season rather than "on", so the theme is off again the
+ * next time a holiday comes around.
+ */
+export function parseHolidayPreference(
+    value: string | null | undefined
+): string | null {
+    return value && /^[a-z-]+-\d{4}$/.test(value) ? value : null;
+}

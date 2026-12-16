@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+    useEffect,
     useRef,
     useState,
     type CSSProperties,
@@ -19,15 +20,18 @@ import {
     type ReactNode
 } from 'react';
 import { BrandMark } from '@/components/brand-mark';
+import { HolidayArrival } from '@/components/holiday/holiday-celebration';
+import { useHoliday } from '@/components/holiday/holiday-context';
 import {
-    ContinuousStroke,
-    continuousMask,
-    useContinuousCorners
-} from '@/components/ui/continuous-corners';
+    HolidayBackdrop,
+    HolidayHeadline,
+    HolidayTrim
+} from '@/components/holiday/holiday-slot';
 import {
     scrollToTop,
     scrollToTopOnHeaderTap
 } from '@/components/ui/scroll-to-top';
+import { afterNextPaint } from '@/components/ui/when-frames-settle';
 import { announceTabReselect } from '@/components/ui/tab-reselect';
 import { shiftMonth, type MonthKey } from '@/domain/money';
 import { MonthPicker } from './month-picker';
@@ -35,6 +39,7 @@ import { PullRefreshDial, PullToRefresh } from './pull-to-refresh';
 import {
     beginArrowMonthChange,
     beginPickerMonthChange,
+    beginTabChange,
     usePageTransition
 } from './page-transition';
 
@@ -89,6 +94,7 @@ export function AppShell({
     children: ReactNode;
 }) {
     const router = useRouter();
+    const holiday = useHoliday();
     const path = view === 'budget' ? '/' : `/${view}`;
     const contentView = view === 'organize' ? 'settings' : view;
     const contentRef = useRef<HTMLDivElement>(null);
@@ -96,8 +102,10 @@ export function AppShell({
     const refreshLabel =
         nav.find(({ view: itemView }) => itemView === contentView)?.label ??
         'Budget';
+    const cancelTabChangeRef = useRef<(() => void) | null>(null);
 
     usePageTransition(contentRef, contentView, monthKey);
+    useEffect(() => () => cancelTabChangeRef.current?.(), []);
 
     const monthHref = (month: MonthKey) => `${path}?month=${month}`;
     const navigate = (
@@ -112,21 +120,27 @@ export function AppShell({
             event.shiftKey ||
             event.altKey
         )
-            return;
+            return false;
         event.preventDefault();
+        cancelTabChangeRef.current?.();
         if (nextView !== view) {
-            onViewChange(nextView);
+            cancelTabChangeRef.current = afterNextPaint(() => {
+                beginTabChange(view);
+                onViewChange(nextView);
+            });
 
-            return;
+            return true;
         }
         announceTabReselect();
         scrollToTop(contentRef.current);
+
+        return true;
     };
 
     return (
-        <div className='app-frame'>
+        <div className='app-frame' data-holiday={holiday?.theme.id}>
             <aside className='desktop-sidebar'>
-                <BrandMark />
+                <BrandMark festive />
                 <nav className='desktop-nav' aria-label='Primary navigation'>
                     {nav.map(({ view: itemView, href, label, icon: Icon }) => (
                         <a
@@ -145,13 +159,14 @@ export function AppShell({
                 </nav>
             </aside>
             <main className='app-main'>
+                <HolidayBackdrop />
                 <header
                     className='mobile-header'
                     onClick={(event) =>
                         scrollToTopOnHeaderTap(event, contentRef.current)
                     }
                 >
-                    <BrandMark compact />
+                    <BrandMark compact festive />
                     <div
                         className='month-switcher'
                         aria-label={`Selected month ${monthLabel}`}
@@ -193,7 +208,9 @@ export function AppShell({
                     >
                         <CalendarCog size={21} strokeWidth={1.8} />
                     </button>
+                    <HolidayHeadline />
                 </header>
+                <HolidayTrim />
                 {online ? null : (
                     <div className='offline-banner' role='status'>
                         You’re offline. Unsaved changes will stay in their forms
@@ -232,6 +249,7 @@ export function AppShell({
                 onNavigate={navigate}
             />
             {floating}
+            <HolidayArrival />
         </div>
     );
 }
@@ -243,125 +261,53 @@ function BottomNav({
 }: {
     contentView: AppView;
     monthKey: MonthKey;
-    onNavigate: (event: MouseEvent<HTMLAnchorElement>, view: AppView) => void;
+    onNavigate: (
+        event: MouseEvent<HTMLAnchorElement>,
+        view: AppView
+    ) => boolean;
 }) {
     const activeIndex = nav.findIndex(
         ({ view: itemView }) => itemView === contentView
     );
-    const [lens, setLens] = useState({ index: activeIndex, moves: 0 });
-    const [surfaceRef, surfaceShape] = useContinuousCorners<HTMLSpanElement>({
-        outline: true
+    const [lens, setLens] = useState({
+        shown: activeIndex,
+        index: activeIndex,
+        moves: 0
     });
-    const [lensRef, lensShape] = useContinuousCorners<HTMLSpanElement>({
-        outline: true
-    });
+    const moveLens = (shown: number, index: number) =>
+        setLens({
+            shown,
+            index,
+            moves: lens.moves + (lens.index === index ? 0 : 1)
+        });
 
-    if (lens.index !== activeIndex)
-        setLens({ index: activeIndex, moves: lens.moves + 1 });
+    if (lens.shown !== activeIndex) moveLens(activeIndex, activeIndex);
 
     return (
         <nav
             className='bottom-nav'
-            data-ready={surfaceShape ? 'true' : undefined}
             aria-label='Primary navigation'
-            style={{ '--bottom-nav-index': activeIndex } as CSSProperties}
+            style={{ '--bottom-nav-index': lens.index } as CSSProperties}
         >
-            <span className='bottom-nav-shadow' aria-hidden='true' />
-            <span
-                ref={surfaceRef}
-                className='bottom-nav-surface'
-                style={surfaceShape ? continuousMask(surfaceShape) : undefined}
-            >
-                {surfaceShape ? (
-                    <ContinuousStroke
-                        shape={surfaceShape}
-                        width={1}
-                        gradient={(id) => (
-                            <linearGradient id={id} x1='0' y1='0' x2='1' y2='1'>
-                                <stop
-                                    offset='0'
-                                    stopColor='#fff'
-                                    stopOpacity='0.95'
-                                />
-                                <stop
-                                    offset='0.38'
-                                    stopColor='#fff'
-                                    stopOpacity='0.22'
-                                />
-                                <stop
-                                    offset='0.62'
-                                    stopColor='#fff'
-                                    stopOpacity='0.08'
-                                />
-                                <stop
-                                    offset='1'
-                                    stopColor='#fff'
-                                    stopOpacity='0.7'
-                                />
-                            </linearGradient>
-                        )}
-                    />
-                ) : null}
-                {surfaceShape ? (
-                    <ContinuousStroke
-                        shape={surfaceShape}
-                        width={0.5}
-                        gradient={(id) => (
-                            <linearGradient id={id}>
-                                <stop stopColor='rgb(28 39 58 / 6%)' />
-                            </linearGradient>
-                        )}
-                    />
-                ) : null}
-            </span>
+            <span className='bottom-nav-surface' aria-hidden='true' />
             <span className='bottom-nav-lens' aria-hidden='true'>
                 <span
                     key={lens.moves}
-                    ref={lensRef}
                     className='bottom-nav-lens-glass'
                     data-moving={lens.moves > 0 ? 'true' : undefined}
-                >
-                    {lensShape ? (
-                        <ContinuousStroke
-                            shape={lensShape}
-                            width={0.75}
-                            gradient={(id) => (
-                                <linearGradient
-                                    id={id}
-                                    x1='0'
-                                    y1='0'
-                                    x2='0'
-                                    y2='1'
-                                >
-                                    <stop
-                                        offset='0'
-                                        stopColor='#fff'
-                                        stopOpacity='0.85'
-                                    />
-                                    <stop
-                                        offset='0.5'
-                                        stopColor='#fff'
-                                        stopOpacity='0.4'
-                                    />
-                                    <stop
-                                        offset='1'
-                                        stopColor='#fff'
-                                        stopOpacity='0.55'
-                                    />
-                                </linearGradient>
-                            )}
-                        />
-                    ) : null}
-                </span>
+                />
             </span>
-            {nav.map(({ view: itemView, href, label, icon: Icon }) => (
+            {nav.map(({ view: itemView, href, label, icon: Icon }, index) => (
                 <a
                     key={itemView}
-                    className={`nav-item ${contentView === itemView ? 'active' : ''}`}
+                    className={`nav-item ${lens.index === index ? 'active' : ''}`}
                     href={`${href}?month=${monthKey}`}
                     draggable={false}
                     aria-current={contentView === itemView ? 'page' : undefined}
-                    onClick={(event) => onNavigate(event, itemView)}
+                    onClick={(event) => {
+                        if (onNavigate(event, itemView))
+                            moveLens(activeIndex, index);
+                    }}
                 >
                     <Icon size={21} strokeWidth={1.7} />
                     <span>{label}</span>

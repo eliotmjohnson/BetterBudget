@@ -7,6 +7,7 @@ import {
     useState,
     type RefObject
 } from 'react';
+import { useHoliday } from '@/components/holiday/holiday-context';
 import { restartIdle, resyncFloorShadow } from './better-buddy-figure';
 import type { Velocity } from './launcher-throw';
 
@@ -101,8 +102,13 @@ interface Protest {
     text: string;
 }
 
-function nextProtest(previous: string | undefined) {
-    const choices = PROTESTS.filter((text) => text !== previous);
+function nextProtest(
+    previous: string | undefined,
+    seasonal: readonly string[] = []
+) {
+    const choices = [...PROTESTS, ...seasonal].filter(
+        (text) => text !== previous
+    );
 
     return choices[Math.floor(Math.random() * choices.length)] ?? FIRST_PROTEST;
 }
@@ -112,6 +118,7 @@ function nextProtest(previous: string | undefined) {
  * above 3 px/ms.
  */
 export function useBuddyProtest(launcherRef: RefObject<HTMLElement | null>) {
+    const seasonal = useHoliday()?.theme.buddyProtests;
     const [protest, setProtest] = useState<Protest | null>(null);
     const timerRef = useRef(0);
     const lastTextRef = useRef<string | undefined>(undefined);
@@ -129,7 +136,7 @@ export function useBuddyProtest(launcherRef: RefObject<HTMLElement | null>) {
 
             if (launcher) tumble(launcher, side);
             window.clearTimeout(timerRef.current);
-            const text = nextProtest(lastTextRef.current);
+            const text = nextProtest(lastTextRef.current, seasonal);
 
             lastTextRef.current = text;
             setProtest((current) => ({
@@ -141,7 +148,7 @@ export function useBuddyProtest(launcherRef: RefObject<HTMLElement | null>) {
                 PROTEST_MS
             );
         },
-        [launcherRef]
+        [launcherRef, seasonal]
     );
 
     return { protest, protestThrow, clearProtest };

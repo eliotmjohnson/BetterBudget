@@ -1,6 +1,9 @@
 :root {
     --blue: #1769e0;
     --blue-strong: #0f5fd5;
+    --blue-pressed: #0f5dce;
+    --blue-rgb: 23 105 224;
+    --summary-arc-color: #5a91ed;
     --mint: #55d49b;
     --green: #1eb574;
     --sky: #9fc0ff;
@@ -18,21 +21,27 @@
     --font-ui:
         -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
         'Segoe UI', sans-serif;
+    --strip-button-rim:
+        inset 0 1px 1px rgb(255 255 255 / 85%),
+        inset 0 -1px 1px rgb(255 255 255 / 30%);
     --bottom-nav-bar-height: 62px;
     --bottom-nav-padding: 4px;
     --bottom-nav-offset: max(12px, calc(env(safe-area-inset-bottom) - 10px));
     --bottom-nav-height: calc(
         var(--bottom-nav-bar-height) + var(--bottom-nav-offset)
     );
-    --navigation-detail-push-curve: cubic-bezier(0.3, 0.84, 0.21, 1);
+    --navigation-detail-push-curve: cubic-bezier(0.275, 0.375, 0.115, 1);
     --navigation-detail-return-curve: cubic-bezier(0.4, 1, 0.4, 1);
-    --navigation-detail-push-duration: 0.5s;
-    --navigation-detail-parallax: -25%;
+    --navigation-detail-push-duration: 0.35s;
+    --navigation-detail-parallax: -30%;
+    --sheet-curve: cubic-bezier(0.29, 0.456, 0.096, 1);
+    --sheet-duration: 0.45s;
     --page-slide-motion: var(--navigation-detail-push-duration)
         var(--navigation-detail-push-curve);
     --corner-superellipse: 1.8;
     --corner-extent: 1.55;
-    --capsule-smoothing: 0.3;
+    --capsule-superellipse: 1.1;
+    --capsule-extent: 1.18;
     --corner-radius-scale: 1;
     --viewport-height: 100dvh;
     --safe-area-top: max(
@@ -61,6 +70,15 @@ html[data-safe-area-pending] ::before,
 html[data-safe-area-pending] ::after {
     animation-play-state: paused !important;
 }
+html[data-launching] .app-frame::after {
+    content: '';
+    position: fixed;
+    z-index: 90;
+    inset: 0;
+    background: #fff;
+    pointer-events: none;
+    animation: launch-reveal 0.45s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
 
 @supports (corner-shape: round) {
     *,
@@ -70,14 +88,8 @@ html[data-safe-area-pending] ::after {
         corner-shape: superellipse(var(--corner-superellipse));
     }
 }
-[data-continuous-corners] {
-    --corner-radius-scale: 1;
-}
-[data-continuous-corners],
-.bottom-nav-shadow,
 .month-picker-grid button[data-current='true']::after,
 .icon-button,
-.app-switch,
 .app-switch-thumb,
 .category-medallion,
 .rotate-to-portrait-icon,
@@ -93,6 +105,16 @@ html[data-safe-area-pending] ::after {
 .pull-refresh-float,
 .side-strip-button,
 .navigation-detail-strip-back,
+:is(
+    .floating-add-button,
+    .navigation-detail-add-transaction,
+    .side-strip-button,
+    .navigation-detail-strip-action .icon-button,
+    .navigation-detail-strip-back
+)::before,
+.buddy-figure::before,
+.buddy-figure::after,
+.allocation-picker-count,
 .line-item-remaining::after,
 .desktop-bar-fill,
 .sheet-handle,
@@ -113,11 +135,6 @@ html[data-safe-area-pending] ::after {
 }
 .icon-button.bordered-icon {
     corner-shape: superellipse(var(--corner-superellipse));
-}
-[data-continuous-border] {
-    background-image: var(--continuous-border-image) !important;
-    background-origin: border-box !important;
-    background-repeat: no-repeat !important;
 }
 
 * {

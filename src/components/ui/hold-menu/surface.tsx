@@ -8,7 +8,6 @@ import {
     type ReactNode,
     type RefObject
 } from 'react';
-import { useContinuousCorners } from '../continuous-corners';
 import { layerBounds, placeHoldMenu, previewInset } from './layout';
 
 export type HoldMenuAction = {
@@ -112,16 +111,14 @@ export function HoldMenuSurface({
     open: boolean;
     panelRef: RefObject<HTMLDivElement | null>;
 }) {
-    const [cornersRef] = useContinuousCorners<HTMLDivElement>();
     const setPanelRef = useCallback(
         (element: HTMLDivElement | null) => {
             panelRef.current = element;
-            cornersRef(element);
             const layer = element?.parentElement;
 
             if (element && layer) placeMenu(layer, element, menu.rect);
         },
-        [cornersRef, menu, panelRef]
+        [menu, panelRef]
     );
     const setPreviewRef = useCallback(
         (element: HTMLDivElement | null) => {

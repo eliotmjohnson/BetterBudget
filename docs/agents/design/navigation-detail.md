@@ -59,18 +59,44 @@ carryover callout follows the card.
 
 The push, pop, and edge-swipe motion is ported from the Cinalysis push stack and
 reads from the `--navigation-detail-*` tokens in `tokens.css`: a push moves the
-detail and the Budget layer together over 0.5 s on the push curve
-`cubic-bezier(0.3, 0.84, 0.21, 1)`, the Budget layer parallaxing 25% of the
+detail and the Budget layer together over 0.35 s on the push curve
+`cubic-bezier(0.275, 0.375, 0.115, 1)`, the Budget layer parallaxing 30% of the
 screen width left (`--navigation-detail-parallax` and `restingParallaxRatio` in
-`edge-drag.ts`, which must agree), tuned by eye on device; Back reverses both
-layers together on that same duration and curve. Neither direction delays either
-layer, since a start delay puts the two layers out of step. The freshly mounted
-detail gets time to render before it moves by holding the entrance instead: the
-detail mounts with its entrance animation paused off-screen, and
+`edge-drag.ts`, which must agree), all matched to a native push (below); Back
+reverses both layers together on that same duration and curve. Neither direction
+delays either layer, since a start delay puts the two layers out of step. The
+freshly mounted detail gets time to render before it moves by holding the
+entrance instead: the detail mounts with its entrance animation paused, and
 `NavigationDetail` sets `data-navigation-detail-state='open'` on the body only
-after two animation frames, which starts the detail's animation and the Budget
-layer's parallax on the same frame. Without that hold, the slide began on the
-frame the detail first rendered and showed it half-painted.
+once the page draws on time, which starts the detail's animation and the Budget
+layer's parallax on the same frame. Back holds the same way: the closed detail
+stays paused in place until the body turns `closed`. A swipe's own exit has
+already finished when it closes the detail, so it is not held.
+
+`whenFramesSettle` (`src/components/ui/when-frames-settle.ts`) is the one rule
+for every such hold: this detail, sheets, the month slide, and tab changes. It
+lets go on the first frame that follows the last within 40 ms, or after 280 ms.
+A fixed two frames was not enough, because the work of opening is spread over
+several slow frames (41, 68, and 68 ms in one month change) and the slide lost
+its start to whichever one it began in.
+
+Letting go must also cost nothing, which takes two more things here, both
+measured in the Duo simulator. While held, the body is `opening`, which already
+gives the Budget layer `will-change` and a zero `transform`; creating that layer
+at the release took a 60 ms frame. And `navigation-detail-in` starts 1 px short
+of fully off-screen, because iOS does not draw a layer that is entirely outside
+the screen, so the detail first appeared about 40% of the way across.
+
+The numbers come from a small UIKit app in the iOS 27 simulator, logging each
+frame of a real push, pop, and sheet. All are critically damped springs,
+`1 - (1 + wt)e^(-wt)`: `w` is 22.2 for a push or pop (halfway at 77 ms, with the
+page behind shifting 30%) and 18.3 for a sheet in either direction (halfway at
+93 ms). The first frame is soft and full speed comes by the third, so a curve at
+full speed on its first frame reads as abrupt, and one that takes seven frames
+to get there reads as sluggish; both were tried. One cubic Bézier tracks each
+within 1.5% only over a shorter duration, which is why these are 0.35 s and 0.45
+s rather than UIKit's nominal 0.5 s. Do not use CSS `linear()` to copy the
+spring exactly: released Safari runs it on the main thread.
 
 ### Edge swipe
 
@@ -328,7 +354,7 @@ runs on `animation-timeline: scroll(nearest block)`, and `trackDockedSummary`
 writes it under reduced motion or without scroll-driven animations. The strip
 sits 18 px outside the column on each side to reach the screen edges, matching
 `.screen`'s inline padding. The month slide's clone stops every animation, so
-`captureMonthSlide` copies the live value of each `data-scroll-progress`
+`captureOutgoingPage` copies the live value of each `data-scroll-progress`
 element's named property onto its clone, and a docked strip leaves with the old
 month instead of vanishing. `.app-content`'s `scroll-padding-top` grows by the
 strip's height on the Budget page so a focused planned amount never scrolls in
@@ -410,3 +436,6 @@ with its opacity at three times the reveal progress: it appears only as the
 strip comes out, is full by a third of the way, and never shows over plain
 content scrolling under the header. Desktop and the landscape phone layout hide
 it; the rail and desktop card already show the balance.
+
+Holiday mode adds a backdrop, lights, and 18 px of body top padding to these
+pages; `holiday.md` owns that.

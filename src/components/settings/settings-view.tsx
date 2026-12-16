@@ -18,8 +18,10 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sheet } from '@/components/ui/sheet';
+import type { HolidayTheme } from '@/components/holiday/theme';
 import { SettingsAssistantSection } from './settings-assistant-section';
 import { SettingsDataSection } from './settings-data-section';
+import { SettingsHolidaySection } from './settings-holiday-section';
 import { SettingsNotificationsSection } from './settings-notifications-section';
 import {
     APP_BUILD_LABEL,
@@ -37,6 +39,9 @@ export function SettingsView({
     assistantAvailable,
     assistantEnabled,
     onAssistantEnabledChange,
+    holidayTheme,
+    holidayEnabled,
+    onHolidayEnabledChange,
     defaultBudgetAmountView,
     monthKey,
     onDefaultBudgetAmountViewChange,
@@ -46,6 +51,9 @@ export function SettingsView({
     assistantAvailable: boolean;
     assistantEnabled: boolean;
     onAssistantEnabledChange: (enabled: boolean) => void;
+    holidayTheme: HolidayTheme | null;
+    holidayEnabled: boolean;
+    onHolidayEnabledChange: (enabled: boolean) => void;
     defaultBudgetAmountView: BudgetAmountView;
     monthKey: MonthKey;
     onDefaultBudgetAmountViewChange: (view: BudgetAmountView) => void;
@@ -195,6 +203,13 @@ export function SettingsView({
                 enabled={assistantEnabled}
                 onEnabledChange={onAssistantEnabledChange}
             />
+            {holidayTheme ? (
+                <SettingsHolidaySection
+                    theme={holidayTheme}
+                    enabled={holidayEnabled}
+                    onEnabledChange={onHolidayEnabledChange}
+                />
+            ) : null}
             <SettingsNotificationsSection onMessage={onMessage} />
             <SettingsDataSection onMessage={onMessage} />
             <h2 className='settings-section-title'>Security</h2>

@@ -13,15 +13,17 @@ from the screen edges and lifted above the home indicator, rather than an
 edge-attached bar. Safari exposes no native glass or backdrop refraction to web
 content, so the material is layered by hand: a lightly tinted translucent fill,
 a light `backdrop-filter` blur with saturation so content stays visible through
-the bar, a top specular sheen, and a light-catching gradient rim stroked along
-the continuous outline (a masked CSS rim until that outline is measured), with
-an opaque fallback where `backdrop-filter` is unsupported. The glass lives on
-its own `.bottom-nav-surface` layer rather than on the nav: the
-continuous-corner clip-path makes its element a backdrop root, so on the nav
-itself it would blank the blur. Write only the unprefixed `backdrop-filter` and
-`mask`: Tailwind's Lightning CSS generates the `-webkit-` forms, and a
-hand-written prefixed declaration after the standard one replaces it in the
-output, leaving Chromium with no blur at all.
+the bar, a top specular sheen, and a light-catching gradient rim (a masked
+`::after` ring on the bar and on the lens), with an opaque fallback where
+`backdrop-filter` is unsupported. The glass lives on its own
+`.bottom-nav-surface` layer, a plain round capsule that carries only the blur;
+its `::before` holds the fill, sheen, and drop shadow, and its `::after` the
+rim, both in the smoothed capsule shape. Keep `corner-shape` off the blurred
+element: the bar was reported without its frost on an iPhone while the two
+shared one. Write only the unprefixed `backdrop-filter` and `mask`: Tailwind's
+Lightning CSS generates the `-webkit-` forms, and a hand-written prefixed
+declaration after the standard one replaces it in the output, leaving Chromium
+with no blur at all.
 
 ### Active-tab lens
 
@@ -36,148 +38,77 @@ Tabs are not link-draggable, and the lens and tabs keep permanent compositing
 layers (`will-change: transform`) so icons do not re-snap by half a pixel while
 the lens animates. Reduced motion removes the slide and stretch.
 
+The lens and the active icon answer the tap, not the finished navigation:
+`BottomNav` moves them at once, and the tab changes only after that has been
+drawn (`afterNextPaint`, two frames). Building the new page stalls the app for
+40 to 80 ms in development, and when both began together the lens was already
+over half way across in its first drawn frame, in 6.14.11 as well. A second tap
+in between replaces the first.
+
 ### Load and sizing
 
-The bar and lens use continuous corners (below), and the bar waits offscreen
-until its shape is measured, then slides up on load; only `transform` animates,
-because opacity below 1 would make the nav a backdrop root and flash the glass
-clear. `--bottom-nav-height` is the capsule's full footprint including its
-bottom offset; content padding, scroll padding, the toast offset, and drag edge
-auto-scroll all derive from it or from the nav's measured top.
+The bar slides up with a CSS animation from its first paint; only `transform`
+animates, because opacity below 1 would make the nav a backdrop root and flash
+the glass clear. `--bottom-nav-height` is the capsule's full footprint including
+its bottom offset; content padding, scroll padding, the toast offset, and drag
+edge auto-scroll all derive from it or from the nav's measured top.
 
-### Shadow and outline on iOS
+### Capsule ends
 
-WebKit does not clip a `backdrop-filter` to a clip-path, so on iOS the blur
-painted the plain circular capsule and showed as a light rim past the smoothed
-ends; the surface therefore also carries a mask of its continuous outline
-(`continuousMask`), which WebKit does apply to the blur. That mask would cut off
-a shadow on the surface itself, so the drop shadow lives on a sibling
-`.bottom-nav-shadow` layer behind it: a plain `box-shadow` inset 1 px, so the
-shadow starts under the smoothed edge instead of leaving an unshadowed sliver
-between the edge and the circular shadow, and opted out of the native
-superellipse, which squared its ends in Chromium. The outline's hairline is a 6
-% `ContinuousStroke` drawn along the curve, not a `0 0 0 0.5px` box-shadow ring,
-which followed the circle and hid the capsule smoothing entirely. Do not draw
-that shadow with an SVG blur or a `drop-shadow` filter on a filled copy of the
-outline: iOS Safari clipped the SVG blur to a rectangle, and the filled copy's
-antialiased edge leaked a dark line along the ends.
+Where `corner-shape` is native, the bar and lens ends are smoothed rather than
+half circles, at the user's direction: an elliptical radius `--capsule-extent`
+(1.18) times half the thickness along the long side by 50% across it, on
+`--capsule-superellipse` (1.1). In the Duo's side strip the two axes swap. That
+stays within 0.2 px of the curve the removed script drew. Their `::before` and
+`::after` layers take the same shape. Switch tracks (`.app-switch`) use the same
+ends around their round thumbs; every other pill keeps half circles. The shadow
+and the blur follow the shape on their own, so neither needs a mask or a
+separate layer.
 
 ## Continuous corners
 
 ### Tokens and native corners
 
-Corners are continuous (curvature-smoothed) with one curve drawn two ways, set
-by three tokens in `tokens.css`: `--corner-superellipse` (1.8; higher is
-smoother and squarer), `--corner-extent` (1.55; how far past the authored radius
-the curve reaches, higher is rounder), and `--capsule-smoothing` (0.3) for pill
-ends. Apple's own corner is about superellipse 1.38 at extent 1.24, which at
-this app's sizes is within a fraction of a pixel of a plain circle, so the app
-deliberately runs more continuous than that. Where the browser draws
-`corner-shape` natively (Chromium today), one `@supports` rule gives every
-element the superellipse and sets `--corner-radius-scale` to the extent; every
-rectangular `border-radius` is therefore authored as
-`calc(Npx * var(--corner-radius-scale))`, and new ones must be too, while
-circles (`50%`) and pills (`999px`) stay literal. That native path is the whole
-story there, desktop Chrome included: the script below stands down
-(`drawsCornersNatively` in `attach.ts`), so sheets, buttons, and cards are drawn
-by CSS with one antialiased edge and shadows that follow the curve. Elsewhere,
-Safari on iPhone and Mac today, the scale stays 1, plain CSS corners are
-circles, and the script draws the continuous ones.
+Corners are continuous (curvature-smoothed), drawn by CSS `corner-shape` in
+Chromium and in Safari from 27.3. Two tokens in `tokens.css` set the curve:
+`--corner-superellipse` (1.8; higher is smoother and squarer) and
+`--corner-extent` (1.55; how far past the authored radius the curve reaches,
+higher is rounder). Apple's own corner is about superellipse 1.38 at extent
+1.24, which at this app's sizes is within a fraction of a pixel of a plain
+circle, so the app deliberately runs more continuous than that.
 
-### Script-drawn corners
-
-In browsers without native `corner-shape` (Safari today), continuous corners
-come from `src/components/ui/continuous-corners/`: `useContinuousCorners` for
-the tab bar and lens, the Budget and Income summary cards, the hold menu, and
-every sheet's surface, and `ContinuousControls`, mounted once in
-`providers.tsx`, which attaches to every element matching its button selector
-list (primary and soft buttons, the Expense/Income segmented control and its
-thumb, filter tabs, the icon, tone, and organizer action buttons, the sheet
-header submit, the month picker control and its month cells, and the toast
-action) as they enter the DOM. Add a class to that list when a new button style
-needs continuous corners. The tab bar and lens pass `outline: true` and keep the
-script even where corners are native, because `ContinuousStroke` draws their rim
-from its computed outline. Both apply the same superellipse and extent (their
-elements keep a scale of 1), or a capsule end when the radius fills a side. The
-element paints the largest circular radius that contains the curve and its
-clip-path removes only the slivers between that circle and the curve, so
-shadows, focus rings, and contents keep painting normally. Each sliver stops
-exactly on the painted circle. Where the circle's antialiased edge meets the
-clip's, a faint line survives along each corner, visible only when zoomed in; it
-is left alone on purpose. 6.5.0 pushed the slivers 0.5 px past the circle to
-hide it, but that also cut the first half pixel of each control's shadow, and a
-shadow offset downward is strongest right under the bottom edge, so shadowed
-buttons such as the Transactions **Add** showed a white line along their lower
-corners; 6.5.1 reverted it. Sheets avoid the line another way (see Sheet
-surface). A CSS border stays and is also stroked along the curve as a background
-layer, re-read whenever a state attribute, hover, or border transition changes
-it. That layer is `!important`, because component state rules restyle with the
-`background` shorthand, which would reset it at any specificity. The border
-color must be opaque so the two do not double up, and a bordered continuous
-element must use `background-color` rather than a background image.
-
-### Mechanics
-
-The mechanics, all in `src/components/ui/continuous-corners/`: `geometry.ts`
-first mirrors CSS by shrinking radii that overflow a side together by one
-factor, then scales each by the extent. A corner whose scaled radius fills a
-whole side becomes a capsule end, whose curvature ramps linearly from zero (a
-clothoid) through the `--capsule-smoothing` share of its 90° turn along the
-longer edge and then holds as a circular arc; every other corner is the
-`superellipse(K)` curve with exponent 2^K, exactly what `corner-shape` draws.
-`attach.ts` sizes from the ResizeObserver border-box size, which is fractional
-and ignores transforms: `offsetWidth` rounds, and the half-pixel error was
-visible at the tab bar's 4 px gaps. The script applies to Safari only, so check
-script-path changes in Chromium by making `CSS.supports` report no
-`corner-shape` before the page loads. `useContinuousCorners` returns a callback
-ref, so an element that remounts (the lens replays its stretch by remounting) is
-re-attached, and `ContinuousControls` skips elements a hook already manages.
-`ContinuousStroke` draws a gradient rim inside the outline for surfaces that
-have no CSS border, which is how the tab bar and lens get their light-catching
-edges.
+One `@supports` rule gives every element the superellipse and sets
+`--corner-radius-scale` to the extent. Every rectangular `border-radius` is
+therefore authored as `calc(Npx * var(--corner-radius-scale))`, and new ones
+must be too, while circles (`50%`) and pills (`999px`) stay literal. In older
+browsers the scale stays 1 and corners are plain circles. A script drew the
+curve there until 6.15.0; it was removed at the user's direction once Safari
+supported it natively, so do not bring it back.
 
 ### Constraints
 
-A decorative shape attached this way must be a real element, not a
-pseudo-element, which is why the segmented control's thumb is a `<span>`. The
-clip applies to the element's whole subtree, so anything overhanging a
-continuous element's corner must be its sibling, not its child: the Transactions
-filter count badge sits beside the filter button in a positioned wrapper for
-that reason. A radius scaled past half an element's side becomes a circle or
-pill end, and one that nearly reaches it leaves almost no straight edge: a small
-square control reads as a circle. Keep the authored radius times the extent to
-about 85% of half the element's shorter side, which is why the 46 px filter
-button, sized to match the search input's height, uses 12 px rather than the
-input's 14 px. Circles and pills keep `corner-shape: round`: add any new one to
-the opt-out list in `tokens.css`, or the native superellipse will square it off.
+A radius scaled past half an element's side becomes a circle or pill end, and
+one that nearly reaches it leaves almost no straight edge: a small square
+control reads as a circle. Keep the authored radius times the extent to about
+85% of half the element's shorter side, which is why the 46 px filter button,
+sized to match the search input's height, uses 12 px rather than the input's 14
+px.
+
+Circles and pills keep `corner-shape: round`: add any new one to the opt-out
+list in `tokens.css`, or the native superellipse will square it off. A
+`::before` or `::after` that inherits a round radius needs its own entry,
+because `corner-shape` does not inherit: the strip buttons' sheen was missing
+one and drew a faint second arc outside each circle's top corners.
 `.icon-button` is on that list because icon buttons are circles, so the
 square-cornered `.icon-button.bordered-icon` tiles (the Transactions filter and
-Recently deleted buttons) get the superellipse back in a rule right after it;
-without it they drew plain rounded corners in Chrome beside the squircle pills,
-while Safari's script, which lists `.bordered-icon`, already drew them
-continuous.
+Recently deleted buttons) get the superellipse back in a rule right after it.
 
 ### Sheet surface
 
-A sheet is the one continuous element with a large shadow, and the sliver clip
-removes the shadow along with everything else between the curve and the painted
-circle, which left a light crescent against the dim at each top corner when
-zoomed in. So `sheet.tsx` attaches the corners to `.sheet-surface`, an
-`aria-hidden`, `z-index: -1` first child that paints the white, not to
-`.sheet-content` itself, with `clipToCurve` (only on the script path; natively
-both draw the same curve in CSS): having no shadow and nothing overhanging it,
-the surface clips to the curve itself instead of painting the enclosing circle
-and clipping the slivers, because there the circle's antialiased edge and the
-sliver clip's edge overlap and leave a faint line along the circle.
-`.sheet-content` keeps the shadow with a plain radius of the full curve
-(`--sheet-radius-top` or `--sheet-radius-bottom` times `--corner-extent`), a
-circle that lies wholly inside the superellipse, so the shadow runs right up to
-the curve and the surface covers the rest. That only works with
-`overflow: visible` on `.sheet-content`, since a clipping radius would cut the
-surface back to the circle; on desktop, where all four corners round, its last
-child (the body or footer) takes the same bottom radius so scrolled content and
-the footer's fill stay inside the curve. Set a variant's corners through those
-two custom properties, never `border-radius` on `.sheet-content`.
+Set a sheet variant's corners through `--sheet-radius-top` and
+`--sheet-radius-bottom`, never `border-radius` on `.sheet-content`. On desktop,
+where all four corners round, its last child (the body or footer) takes the same
+bottom radius so scrolled content and the footer's fill stay inside the curve.
 
 ## Status bar and safe area
 
@@ -487,6 +418,24 @@ dropped by 0.5% of the page's full height, so a long Transactions list with
 production data slid up visibly farther than the short dev seed or a shorter
 tab.
 
+On launch a white layer over the app frame fades out over 0.45 s
+(`launch-reveal`, while `launchRevealScript` has `html` marked
+`data-launching`), because iOS fades its launch logo over whatever the page
+shows, and the first frame otherwise appeared behind it all at once. It is
+paused with everything else while `data-safe-area-pending` hides the page, and
+never plays again after launch.
+
+Choosing another tab also plays `page-exit` on the page being left: a 0.26 s
+fade that blurs and lifts 10 px, continuing the entrance's upward motion, while
+the new page starts its entrance 70 ms later (`.app-content--enter-after-exit`).
+The tab switches at once; the exit is the same inert DOM snapshot the month
+slide uses (`src/components/shell/outgoing-page.ts`), taken in `beginTabChange`,
+so it never holds input. Both pages of a month slide or tab change wait on
+`data-page-held` until the page draws on time (`navigation-detail.md`), then
+leave together. A tab left while still entering fades from the opacity it had
+reached. Browser back and forward, leaving from Organize, and Reduce Motion play
+no exit.
+
 ## Landscape phones
 
 ### Island side
@@ -696,10 +645,12 @@ Under `:root[data-side-bar='right']` at the end of `responsive-motion.css`,
   (the `.bottom-nav-surface` fill, blur, and sheen) with a blue icon, so the
   strip reads as one material. They draw no rim ring or 0.5 px hairline: on a 48
   px circle those read as a gray line around the button, which the user found
-  odd. The glass sits on the button itself: the plus fades its own opacity as it
-  enters and leaves, and an ancestor below full opacity would become a backdrop
-  root and blank a child's blur. A circle needs no continuous corners, since
-  WebKit clips the blur to `border-radius`.
+  odd. Their inset highlights (`--strip-button-rim`) vanish on white but ring
+  the circle on the holiday tint, so holiday mode turns them off. The glass sits
+  on the button itself: the plus fades its own opacity as it enters and leaves,
+  and an ancestor below full opacity would become a backdrop root and blank a
+  child's blur. A circle needs no continuous corners, since WebKit clips the
+  blur to `border-radius`.
 - **Tab bar.** The bottom navigation becomes a vertical capsule docked at the
   bottom of the strip, on the strip axis, like the Duo's native tab bars, at
   their size, at the user's direction: 48 pt wide (`--bottom-nav-bar-height`),

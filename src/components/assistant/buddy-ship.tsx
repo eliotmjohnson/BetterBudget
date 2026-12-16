@@ -8,6 +8,7 @@ import {
     useState,
     type RefObject
 } from 'react';
+import { HolidaySlot } from '@/components/holiday/holiday-slot';
 import beamArt from './better-buddy-ship-beam.png';
 import shipArt from './better-buddy-ship.png';
 
@@ -220,13 +221,18 @@ export function BuddyShip({
                     loading='eager'
                     unoptimized
                 />
-                <Image
-                    className='buddy-ship-hull'
-                    src={shipArt}
-                    alt=''
-                    draggable={false}
-                    loading='eager'
-                    unoptimized
+                <HolidaySlot
+                    name='BuddyCraft'
+                    fallback={
+                        <Image
+                            className='buddy-ship-hull'
+                            src={shipArt}
+                            alt=''
+                            draggable={false}
+                            loading='eager'
+                            unoptimized
+                        />
+                    }
                 />
             </div>
         </div>

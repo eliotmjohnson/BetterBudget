@@ -263,7 +263,7 @@
     color: white;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 8px 18px rgb(23 105 224 / 22%);
+    box-shadow: 0 8px 18px rgb(var(--blue-rgb) / 22%);
     transition:
         background 160ms ease,
         transform 160ms ease;
@@ -422,6 +422,12 @@
         background-color 0.45s cubic-bezier(0.4, 1, 0.4, 1),
         box-shadow 0.45s cubic-bezier(0.4, 1, 0.4, 1);
 }
+@supports (corner-shape: round) {
+    .app-switch {
+        border-radius: calc(17px * var(--capsule-extent)) / 50%;
+        corner-shape: superellipse(var(--capsule-superellipse));
+    }
+}
 .app-switch--budget-view {
     --app-switch-resting-color: var(--blue);
     --app-switch-checked-color: var(--mint);
@@ -431,7 +437,7 @@
 .app-switch--setting {
     --app-switch-resting-color: #d8dbe0;
     --app-switch-checked-color: var(--blue);
-    --app-switch-checked-shadow: rgb(23 105 224 / 22%);
+    --app-switch-checked-shadow: rgb(var(--blue-rgb) / 22%);
 }
 .app-switch[data-state='checked'] {
     background: var(--app-switch-checked-color);
@@ -548,7 +554,7 @@
 }
 [data-sort-long-press-pending='true'] {
     background-color: #f5f8fd;
-    box-shadow: inset 0 0 0 1px rgb(23 105 224 / 8%);
+    box-shadow: inset 0 0 0 1px rgb(var(--blue-rgb) / 8%);
 }
 .category-edit-button {
     width: 44px;
@@ -685,7 +691,7 @@
 }
 .money-cell-button:focus-visible {
     border-radius: calc(8px * var(--corner-radius-scale));
-    outline: 3px solid rgb(23 105 224 / 24%);
+    outline: 3px solid rgb(var(--blue-rgb) / 24%);
     outline-offset: -2px;
 }
 .inline-money-input {
@@ -928,9 +934,6 @@ body > .sortable-drag-overlay * {
 .bottom-nav {
     --bottom-nav-hidden-offset: calc(100% + var(--bottom-nav-offset) + 48px);
     --bottom-nav-hidden-x: 0px;
-    --bottom-nav-shadow:
-        0 0 0 0.5px rgb(28 39 58 / 10%), 0 10px 32px rgb(28 39 58 / 16%),
-        0 2px 8px rgb(28 39 58 / 8%);
     position: fixed;
     z-index: 30;
     --bottom-nav-width: min(
@@ -946,15 +949,6 @@ body > .sortable-drag-overlay * {
     grid-template-columns: repeat(4, 1fr);
     padding: var(--bottom-nav-padding);
     isolation: isolate;
-}
-.bottom-nav:not([data-ready]) {
-    transform: translate3d(
-        var(--bottom-nav-hidden-x),
-        var(--bottom-nav-hidden-offset),
-        0
-    );
-}
-.bottom-nav[data-ready] {
     animation: bottom-nav-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s
         backwards;
 }
@@ -994,36 +988,13 @@ body > .sortable-drag-overlay * {
     z-index: -1;
     inset: 0;
     border-radius: 999px;
-    background: linear-gradient(
-        180deg,
-        rgb(255 255 255 / 22%) 0%,
-        rgb(244 247 251 / 12%) 100%
-    );
-    box-shadow:
-        inset 0 1px 1px rgb(255 255 255 / 85%),
-        inset 0 -1px 1px rgb(255 255 255 / 30%),
-        var(--bottom-nav-shadow);
+    corner-shape: round;
     backdrop-filter: blur(7px) saturate(180%);
     pointer-events: none;
 }
-.bottom-nav-surface[data-continuous-corners] {
-    box-shadow: none;
-}
-.bottom-nav-shadow {
-    position: absolute;
-    z-index: -1;
-    inset: 1px;
-    border-radius: 999px;
-    box-shadow:
-        0 10px 32px rgb(28 39 58 / 16%),
-        0 2px 8px rgb(28 39 58 / 8%);
-    pointer-events: none;
-}
-.bottom-nav-lens-glass[data-continuous-corners] {
-    box-shadow: none;
-}
 .bottom-nav-surface::before,
-.bottom-nav-surface::after {
+.bottom-nav-surface::after,
+.bottom-nav-lens-glass::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -1041,29 +1012,40 @@ body > .sortable-drag-overlay * {
             180deg,
             rgb(255 255 255 / 16%) 0%,
             rgb(255 255 255 / 0%) 48%
+        ),
+        linear-gradient(
+            180deg,
+            rgb(255 255 255 / 22%) 0%,
+            rgb(244 247 251 / 12%) 100%
         );
+    box-shadow:
+        0 10px 32px rgb(28 39 58 / 16%),
+        0 2px 8px rgb(28 39 58 / 8%);
 }
-.bottom-nav-surface::after {
+.bottom-nav-surface::after,
+.bottom-nav-lens-glass::after {
     padding: 1px;
     background: linear-gradient(
-        135deg,
+        to bottom right,
         rgb(255 255 255 / 95%) 0%,
         rgb(255 255 255 / 22%) 38%,
         rgb(255 255 255 / 8%) 62%,
         rgb(255 255 255 / 70%) 100%
     );
+    box-shadow: inset 0 0 0 0.5px rgb(28 39 58 / 6%);
     mask:
         linear-gradient(#000 0 0) content-box exclude,
         linear-gradient(#000 0 0);
 }
-.bottom-nav-surface[data-continuous-corners]::after {
-    display: none;
-}
-.continuous-stroke {
-    position: absolute;
-    top: 0;
-    left: 0;
-    pointer-events: none;
+.bottom-nav-lens-glass::after {
+    padding: 0.75px;
+    background: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 85%) 0%,
+        rgb(255 255 255 / 40%) 50%,
+        rgb(255 255 255 / 55%) 100%
+    );
+    box-shadow: none;
 }
 @supports not (
     (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
@@ -1096,11 +1078,31 @@ body > .sortable-drag-overlay * {
         rgb(118 128 146 / 10%) 0%,
         rgb(118 128 146 / 16%) 100%
     );
-    box-shadow:
-        inset 0 1px 1px rgb(255 255 255 / 75%),
-        inset 0 -1px 2px rgb(255 255 255 / 35%),
-        inset 0 0 0 0.5px rgb(255 255 255 / 45%);
     transition: scale 0.32s cubic-bezier(0.32, 1.4, 0.5, 1);
+}
+@supports (corner-shape: round) {
+    .bottom-nav-surface {
+        --capsule-end: calc(
+            var(--bottom-nav-bar-height) / 2 * var(--capsule-extent)
+        );
+    }
+    .bottom-nav-surface::before,
+    .bottom-nav-surface::after {
+        border-radius: var(--capsule-end) / 50%;
+    }
+    .bottom-nav-lens-glass {
+        --capsule-end: calc(
+            (var(--bottom-nav-bar-height) / 2 - var(--bottom-nav-padding)) *
+                var(--capsule-extent)
+        );
+        border-radius: var(--capsule-end) / 50%;
+    }
+    .bottom-nav-surface::before,
+    .bottom-nav-surface::after,
+    .bottom-nav-lens-glass,
+    .bottom-nav-lens-glass::after {
+        corner-shape: superellipse(var(--capsule-superellipse));
+    }
 }
 .bottom-nav-lens-glass[data-moving='true'] {
     animation: bottom-nav-lens-stretch 0.58s cubic-bezier(0.3, 0.9, 0.4, 1) both;
@@ -1216,13 +1218,19 @@ body > .sortable-drag-overlay * {
     animation: fade-in var(--navigation-detail-push-duration)
         var(--navigation-detail-push-curve);
 }
-body:not([data-navigation-detail-state='open'])
-    .navigation-detail-overlay[data-state='open'] {
-    animation-play-state: paused;
-}
 .navigation-detail-overlay[data-state='closed'] {
-    animation: fade-out var(--navigation-detail-dismiss-duration, 0.5s)
+    animation: fade-out
+        var(
+            --navigation-detail-dismiss-duration,
+            var(--navigation-detail-push-duration)
+        )
         var(--navigation-detail-push-curve) forwards;
+}
+body:not([data-navigation-detail-state='open'])
+    .navigation-detail-overlay[data-state='open'],
+body[data-navigation-detail-state='open']
+    .navigation-detail-overlay[data-state='closed'] {
+    animation-play-state: paused;
 }
 .navigation-detail-content {
     position: fixed;

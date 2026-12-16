@@ -1,0 +1,303 @@
+:root:has(.app-frame[data-holiday])
+    :is(
+        .budget-amount-label.planned[aria-pressed='true'],
+        .budget-balance-switch-label.planned[aria-pressed='true']
+    ) {
+    color: var(--holiday-planned);
+}
+:root:has(.app-frame[data-holiday]) .budget-amount-label[aria-pressed='false'] {
+    color: var(--muted);
+}
+:root:has(.app-frame[data-holiday])
+    .budget-amount-label.available[aria-pressed='true'] {
+    color: var(--holiday-available);
+}
+:root:has(.app-frame[data-holiday]) .app-switch--budget-view {
+    --app-switch-resting-color: var(--holiday-planned-switch);
+}
+:root:has(.app-frame[data-holiday])
+    :is(
+        .budget-empty-month-icon,
+        .income-empty-state-icon,
+        .organizer-empty-icon,
+        .calculator-bar-fill,
+        .activity-copy .income-one-time-tag,
+        .split-tag,
+        .carryover-callout,
+        .category-icon-choice.selected,
+        .bordered-icon[data-filtered='true'],
+        .desktop-nav .nav-item.active
+    ) {
+    background: var(--holiday-tint);
+}
+:root:has(.app-frame[data-holiday])
+    :is(
+        .budget-add-category-bottom,
+        .transaction-filter-clear,
+        .scenario-panel,
+        .allocation-picker-item:hover,
+        [data-sort-long-press-pending='true'],
+        [data-hold-menu-trigger][data-hold-pending='true']
+    ) {
+    background-color: var(--holiday-tint-soft);
+}
+:root:has(.app-frame[data-holiday])
+    :is(
+        .budget-empty-month,
+        .income-empty-state,
+        .organizer-empty-state,
+        .budget-add-category-bottom,
+        .transaction-filter-clear,
+        .scenario-panel,
+        .income-source-expected-input
+    ) {
+    border-color: var(--holiday-tint-line);
+}
+:root:has(.app-frame[data-holiday])
+    :is(.budget-empty-month, .income-empty-state, .organizer-empty-state) {
+    background: linear-gradient(180deg, var(--holiday-tint-soft) 0%, #fff 100%);
+}
+
+.app-frame[data-holiday] {
+    background: var(--holiday-ground);
+}
+.app-frame[data-holiday] .app-main {
+    position: relative;
+}
+:root:has(.app-frame[data-holiday]) .budget-main .category-list {
+    border-top: 0;
+}
+:root:has(.app-frame[data-holiday])
+    :is(.screen, .navigation-detail-content)
+    :is(
+        .category-sortable-list,
+        .organizer-category-list,
+        .activity-list,
+        .income-list,
+        .income-receipt-list
+    ) {
+    padding-inline: 12px;
+    border: 1px solid var(--line);
+    border-radius: calc(18px * var(--corner-radius-scale));
+    background: #fff;
+    overflow: clip;
+}
+:root:has(.app-frame[data-holiday])
+    :is(.screen, .navigation-detail-content)
+    :is(
+        .category-sortable-item:last-child .category-section,
+        .activity-row:last-child,
+        .income-row:last-child,
+        .income-receipt-row:last-child
+    ) {
+    border-bottom: 0;
+}
+
+:root:has(.app-frame[data-holiday]) .summary-card {
+    isolation: isolate;
+}
+
+.holiday-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.holiday-trim-rail {
+    position: relative;
+    z-index: 11;
+    flex: none;
+    height: 0;
+    pointer-events: none;
+}
+@media (max-width: 759.98px) {
+    .app-main:has(.budget-balance-dock) .holiday-trim-rail {
+        transform: translate3d(
+            0,
+            max(0px, calc(var(--budget-balance-progress) * 84px - 40px)),
+            0
+        );
+    }
+    @supports (animation-timeline: scroll()) and (animation-range: 0px 1px) {
+        @media (prefers-reduced-motion: no-preference) {
+            .app-main:has(.budget-balance-dock) {
+                timeline-scope: --budget-scroll;
+            }
+            .app-content:has(.budget-balance-dock) {
+                scroll-timeline: --budget-scroll block;
+            }
+            .app-main:has(.budget-balance-dock) .holiday-trim-rail {
+                animation: budget-balance-reveal linear both;
+                animation-timeline: --budget-scroll;
+                animation-range: var(--budget-balance-start, 0px)
+                    var(--budget-balance-end, 1px);
+            }
+        }
+    }
+}
+
+@property --holiday-header-collapse {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+}
+:root:has(.app-frame[data-holiday]) .navigation-detail-content {
+    background: var(--holiday-ground);
+}
+:root:has(.app-frame[data-holiday])
+    .navigation-detail-content
+    :is(.income-source-stats, .navigation-detail-empty, .income-receipt-empty) {
+    background: #fff;
+}
+:root:has(.app-frame[data-holiday])
+    :is(.line-item-remaining, .line-item-remaining-strip):not(
+        [data-state='negative']
+    ) {
+    border-color: var(--holiday-tint-line);
+}
+@media (max-width: 759.98px) {
+    body[data-navigation-detail-state='open']
+        .app-frame
+        :is(
+            .holiday-backdrop *,
+            .holiday-backdrop *::before,
+            .holiday-trim-rail *
+        ) {
+        animation-play-state: paused;
+    }
+    .navigation-detail-content:has(.holiday-trim-rail) .navigation-detail-body {
+        padding-top: calc(
+            var(
+                    --navigation-detail-expanded-header-height,
+                    calc(92px + var(--safe-area-top))
+                ) +
+                26px
+        );
+    }
+    .navigation-detail-content .holiday-trim-rail {
+        position: absolute;
+        z-index: 3;
+        top: 0;
+        right: 0;
+        left: 0;
+        transform: translate3d(
+            0,
+            calc(
+                var(
+                        --navigation-detail-compact-header-height,
+                        calc(44px + var(--safe-area-top))
+                    ) +
+                    var(--navigation-detail-header-drop, 0px) +
+                    max(
+                        0px,
+                        (1 - var(--holiday-header-collapse)) *
+                            var(--navigation-detail-collapse-range, 48px),
+                        var(--navigation-detail-summary-progress) * 84px - 40px
+                    )
+            ),
+            0
+        );
+    }
+    :root[data-side-bar='right'] .navigation-detail-content .holiday-trim-rail {
+        right: var(--side-bar-inset);
+    }
+    @supports (animation-timeline: --navigation-detail-scroll) and
+        (animation-range: 0px 1px) {
+        @media (prefers-reduced-motion: no-preference) {
+            .navigation-detail-content[data-navigation-detail-scroll-driven]
+                .holiday-trim-rail {
+                --holiday-header-collapse: 0;
+                animation:
+                    navigation-detail-summary-reveal linear both,
+                    holiday-header-collapse linear both;
+                animation-timeline:
+                    --navigation-detail-scroll, --navigation-detail-scroll;
+                animation-range:
+                    var(--navigation-detail-summary-start, 99999px)
+                        var(--navigation-detail-summary-end, 100000px),
+                    0px var(--navigation-detail-collapse-range, 65px);
+            }
+            .navigation-detail-content[data-navigation-detail-scroll-driven][data-navigation-detail-motion-direct]
+                .holiday-trim-rail {
+                --holiday-header-collapse: 1;
+                animation-name: navigation-detail-summary-reveal, none;
+            }
+        }
+    }
+}
+@media (min-width: 760px) {
+    :root:has(.app-frame[data-holiday]) .navigation-detail-header {
+        box-shadow: 0 -14px 0 #fff;
+    }
+    .navigation-detail-content .holiday-trim-rail {
+        top: -20px;
+    }
+}
+
+.holiday-headline {
+    position: absolute;
+    right: 60px;
+    bottom: 5px;
+    left: 60px;
+    margin: 0;
+    overflow: hidden;
+    color: var(--holiday-headline);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.mobile-header:has(.holiday-headline) .month-picker-control > span {
+    translate: 0 -6px;
+}
+
+.holiday-celebration {
+    position: fixed;
+    z-index: 78;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    animation: holiday-celebration 3.8s linear both;
+}
+
+:root:has(.app-frame[data-holiday]) .sheet-content::before {
+    content: '';
+    position: absolute;
+    right: 36px;
+    bottom: calc(100% - 1px);
+    left: 36px;
+    height: 11px;
+    background: var(--holiday-sheet-edge, none) center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .holiday-celebration {
+        display: none;
+    }
+}
+@media (min-width: 760px) {
+    .holiday-headline {
+        bottom: 4px;
+    }
+}
+
+@keyframes holiday-header-collapse {
+    from {
+        --holiday-header-collapse: 0;
+    }
+    to {
+        --holiday-header-collapse: 1;
+    }
+}
+@keyframes holiday-celebration {
+    from {
+        visibility: visible;
+    }
+    to {
+        visibility: hidden;
+    }
+}

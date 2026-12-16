@@ -6,6 +6,7 @@ export interface DockedSummaryRange {
 }
 
 export interface DockedSummaryTrack {
+    followers?: HTMLElement[];
     measure: () => DockedSummaryRange | null;
     media: string;
     observed: (HTMLElement | null)[];
@@ -20,11 +21,12 @@ export interface DockedSummaryTrack {
  * across the measured range. Where the stylesheet drives the progress from a
  * scroll timeline the script only measures; under reduced motion, or without
  * scroll-driven animations, it writes the progress itself, snapping to 1 at
- * the range end and back to 0 at its start under reduced motion. Returns the
- * teardown.
+ * the range end and back to 0 at its start under reduced motion. `followers`
+ * get the same progress as the strip. Returns the teardown.
  */
 export function trackDockedSummary(track: DockedSummaryTrack) {
-    const { progressProperty, scroller, summary } = track;
+    const { followers = [], progressProperty, scroller, summary } = track;
+    const revealed = [summary, ...followers];
     const mediaQuery = window.matchMedia(track.media);
     const reducedMotionQuery = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
@@ -38,7 +40,8 @@ export function trackDockedSummary(track: DockedSummaryTrack) {
     const apply = () => {
         animationFrame = null;
         if (!range) {
-            summary.style.removeProperty(progressProperty);
+            for (const element of revealed)
+                element.style.removeProperty(progressProperty);
 
             return;
         }
@@ -55,7 +58,8 @@ export function trackDockedSummary(track: DockedSummaryTrack) {
             else if (scrollTop <= range.start) reducedMotionShown = false;
             progress = reducedMotionShown ? 1 : 0;
         }
-        summary.style.setProperty(progressProperty, progress.toFixed(4));
+        for (const element of revealed)
+            element.style.setProperty(progressProperty, progress.toFixed(4));
     };
     const schedule = () => {
         if (animationFrame !== null) return;

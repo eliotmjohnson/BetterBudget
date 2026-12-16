@@ -4,11 +4,13 @@ import type { AppView } from './app-shell';
 import {
     ASSISTANT_PREFERENCE_COOKIE,
     BUDGET_AMOUNT_VIEW_COOKIE,
+    HOLIDAY_PREFERENCE_COOKIE,
     parseAssistantPreference,
-    parseBudgetAmountView
+    parseBudgetAmountView,
+    parseHolidayPreference
 } from '@/domain/budget-preferences';
 import { monthKeySchema } from '@/domain/money';
-import { currentMonthKey } from '@/domain/calendar';
+import { appDateTime, currentMonthKey } from '@/domain/calendar';
 import { requireAccess } from '@/server/access';
 import { assistantConfigured } from '@/server/assistant/config';
 import { getMonthSnapshot } from '@/server/month-snapshot';
@@ -39,6 +41,10 @@ export async function BudgetRoute({
             initialAssistantEnabled={parseAssistantPreference(
                 cookieStore.get(ASSISTANT_PREFERENCE_COOKIE)?.value
             )}
+            initialHolidayChoice={parseHolidayPreference(
+                cookieStore.get(HOLIDAY_PREFERENCE_COOKIE)?.value
+            )}
+            initialDate={appDateTime().date}
             initialBudgetAmountView={initialBudgetAmountView}
             initialSnapshot={snapshot}
             view={view}

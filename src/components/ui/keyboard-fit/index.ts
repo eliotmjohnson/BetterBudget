@@ -56,11 +56,14 @@ function insetMotion(kind: KeyboardMotion) {
 }
 
 /**
- * Whether `sheet` is still running its entrance, as it is when a field is
- * focused as the sheet opens.
+ * Whether `sheet` is still waiting for or running its entrance, as it is when
+ * a field is focused as the sheet opens.
  */
 function entering(sheet: HTMLElement) {
-    return sheet.getAnimations().some(isRunningFiniteAnimation);
+    return (
+        !sheet.hasAttribute('data-entered') ||
+        sheet.getAnimations().some(isRunningFiniteAnimation)
+    );
 }
 
 function clearFit(sheet: HTMLElement) {
@@ -166,7 +169,7 @@ export function useKeyboardFit(
 
             if (follow) holdHeight(sheet);
             sheet.toggleAttribute(FITTED, true);
-            moveShield(sheet, inset, 'raise');
+            moveShield(sheet, inset, 'raise', entering);
             if (!follow && entering(sheet)) apply(sheet, inset, 'snap');
             else if (follow || growth < 1) apply(sheet, inset, 'raise');
             else if (padding + growth >= inset - 1) apply(sheet, inset, 'grow');

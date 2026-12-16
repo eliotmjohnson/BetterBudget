@@ -175,6 +175,11 @@ The implemented product supports:
   amount reads as money added, `+$X` in green, and the summary card, rail, and
   desktop bar label it Added instead of Spent (`spentView` in
   `src/components/shared/budget-view-helpers.ts`).
+- From November 1 through January 1, Settings offers Holiday mode, a per-device
+  Christmas theme with evergreen accents, snow, trees, string lights, Santa's
+  sleigh, Santa hats, a countdown to Christmas, a present under the tree for
+  each day of December, and a flurry when left to budget reaches zero. It ends
+  by itself on January 2 and starts off again the next November.
 - The Settings Data section exports the whole household budget as one
   `better-budget-backup` JSON file (every month, category and item definition
   including archived ones, plan, carryover setting, income plan and receipt,

@@ -11,14 +11,11 @@
     z-index: 72;
 }
 .sheet-overlay[data-state='open'] {
-    animation: fade-in 0.6s cubic-bezier(0.29, 1, 0.29, 1);
-}
-.sheet-overlay[data-state='open']:not([data-entered]) {
-    animation-play-state: paused;
+    animation: fade-in var(--sheet-duration) var(--sheet-curve);
 }
 .sheet-overlay[data-state='closed'] {
-    animation: fade-out var(--sheet-dismiss-duration, 0.45s)
-        cubic-bezier(0.45, 0, 0.25, 1) forwards;
+    animation: fade-out var(--sheet-dismiss-duration, var(--sheet-duration))
+        var(--sheet-curve) forwards;
 }
 .sheet-content {
     position: fixed;
@@ -33,26 +30,15 @@
     --sheet-radius-bottom: 0px;
     overflow: visible;
     padding: 12px 0 var(--sheet-keyboard-inset, 0px);
-    border-radius: calc(var(--sheet-radius-top) * var(--corner-extent))
-        calc(var(--sheet-radius-top) * var(--corner-extent))
-        calc(var(--sheet-radius-bottom) * var(--corner-extent))
-        calc(var(--sheet-radius-bottom) * var(--corner-extent));
-    background: white;
-    box-shadow: 0 -22px 55px rgb(19 28 45 / 18%);
-    backface-visibility: hidden;
-    transform: translate3d(0, var(--sheet-drag-y, 0px), 0);
-    will-change: transform, opacity;
-}
-.sheet-surface {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
     border-radius: calc(var(--sheet-radius-top) * var(--corner-radius-scale))
         calc(var(--sheet-radius-top) * var(--corner-radius-scale))
         calc(var(--sheet-radius-bottom) * var(--corner-radius-scale))
         calc(var(--sheet-radius-bottom) * var(--corner-radius-scale));
     background: white;
-    pointer-events: none;
+    box-shadow: 0 -22px 55px rgb(19 28 45 / 18%);
+    backface-visibility: hidden;
+    transform: translate3d(0, var(--sheet-drag-y, 0px), 0);
+    will-change: transform, opacity;
 }
 .sheet-keyboard-shield {
     position: fixed;
@@ -79,11 +65,15 @@
     outline: none;
 }
 .sheet-content[data-state='open'] {
-    animation: sheet-in 0.6s cubic-bezier(0.29, 1, 0.29, 1);
+    animation: sheet-in var(--sheet-duration) var(--sheet-curve);
 }
 .sheet-content[data-state='closed'] {
-    animation: sheet-out var(--sheet-dismiss-duration, 0.45s)
-        cubic-bezier(0.45, 0, 0.25, 1) forwards;
+    animation: sheet-out var(--sheet-dismiss-duration, var(--sheet-duration))
+        var(--sheet-curve) forwards;
+}
+:is(.sheet-content, .sheet-overlay)[data-state='open']:not([data-entered]),
+:is(.sheet-content, .sheet-overlay)[data-state='closed']:not([data-leaving]) {
+    animation-play-state: paused !important;
 }
 .sheet-content[data-dragging='true'],
 .sheet-content[data-has-dragged='true'][data-state='open'] {
@@ -350,7 +340,7 @@
     width: calc(50% - 3px);
     border-radius: calc(10px * var(--corner-radius-scale));
     background: var(--blue);
-    box-shadow: 0 5px 12px rgb(23 105 224 / 20%);
+    box-shadow: 0 5px 12px rgb(var(--blue-rgb) / 20%);
     transform: translateX(0);
     transition: transform 0.45s cubic-bezier(0.4, 1, 0.4, 1);
 }
@@ -404,7 +394,7 @@
     left: 2px;
     width: calc(50% - 2px);
     border-radius: calc(8px * var(--corner-radius-scale));
-    box-shadow: 0 3px 8px rgb(23 105 224 / 22%);
+    box-shadow: 0 3px 8px rgb(var(--blue-rgb) / 22%);
 }
 .segmented--compact .segment {
     min-height: 34px;
@@ -652,7 +642,7 @@
 }
 .allocation-picker-item input:focus-visible,
 .deleted-transaction-check:focus-visible {
-    outline: 3px solid rgb(23 105 224 / 24%);
+    outline: 3px solid rgb(var(--blue-rgb) / 24%);
     outline-offset: 2px;
 }
 .allocation-picker-item-copy {
@@ -814,7 +804,7 @@
 }
 .carryover-callout-row + .carryover-callout-row {
     padding-top: 10px;
-    border-top: 1px solid rgb(23 105 224 / 12%);
+    border-top: 1px solid rgb(var(--blue-rgb) / 12%);
 }
 .carryover-callout-row span {
     color: #52719e;
@@ -883,7 +873,7 @@
 .category-icon-choice.selected {
     border-color: var(--blue);
     background: #edf4ff;
-    box-shadow: 0 0 0 2px rgb(23 105 224 / 12%);
+    box-shadow: 0 0 0 2px rgb(var(--blue-rgb) / 12%);
 }
 .category-tone-picker {
     display: grid;
@@ -907,7 +897,7 @@
 }
 .category-tone-choice[aria-pressed='true'] {
     border-color: var(--blue);
-    box-shadow: 0 0 0 2px rgb(23 105 224 / 12%);
+    box-shadow: 0 0 0 2px rgb(var(--blue-rgb) / 12%);
 }
 .category-delete-slot {
     height: calc(66px + env(safe-area-inset-bottom));

@@ -180,6 +180,18 @@ moved, renamed, or takes on a new responsibility.
   snapshot invalidation. Styles live in `src/app/styles/assistant.css`.
   `src/components/settings/settings-assistant-section.tsx` is the Settings
   switch.
+- `src/components/holiday/` — seasonal themes. `theme.ts` is the contract a
+  holiday fills in, `themes.ts` the registry, `holiday-slot.tsx` the places the
+  app offers for decoration, `holiday-celebration.tsx` the short celebrations,
+  and `holiday-context.ts` the theme showing. `christmas/` is the first holiday.
+  `src/domain/holiday.ts` holds the season dates,
+  `src/components/shell/use-holiday-mode.ts` this device's choice,
+  `src/components/settings/settings-holiday-section.tsx` the switch, and
+  `src/app/styles/holiday/` the shared `base.css` and one stylesheet per
+  holiday. `docs/agents/design/holiday.md` holds the contract and the steps for
+  adding one.
+- `src/components/shell/preference-cookie.ts` — writes the per-device preference
+  cookies.
 - `src/components/shared/use-push-notifications.ts` — this device's push state
   (unsupported, install to Home Screen, denied, off, on), subscribe,
   unsubscribe, and test send. Every caller shares one module-level store whose
@@ -255,9 +267,10 @@ moved, renamed, or takes on a new responsibility.
   scroll room glides back to the right end.
   `src/components/ui/sheet-strip-reach.ts` marks a sheet whose top reaches the
   folded iPhone Duo's strip status area, so its contents keep clear of the
-  strip, and `sheet-entrance.ts` starts a sheet's slide from its beginning and
-  keeps the page drawing through it there.
-  `docs/agents/design/sheets-and-menus.md` holds both contracts.
+  strip, and `sheet-entrance.ts` holds a sheet's slide until
+  `when-frames-settle.ts` sees the page drawing on time and keeps the page
+  drawing through it there. `docs/agents/design/sheets-and-menus.md` holds both
+  contracts.
 - `src/components/ui/hold-menu/` — the iOS-style touch-and-hold context menu.
   `index.tsx` is the `useHoldMenu` hook (open state, trigger props, held-finger
   selection, focus restore), `surface.tsx` the Radix Dialog layer with the
@@ -266,13 +279,8 @@ moved, renamed, or takes on a new responsibility.
   `src/components/shared/transaction-hold-menu.tsx` builds the Edit, Duplicate,
   and Delete actions shared by the Transactions page and the line-item detail,
   whose rows both render `transaction-row.tsx`.
-- `src/components/ui/continuous-corners/` — iOS-style continuous corners:
-  `attach.ts` is the shared per-element core, `index.tsx` exports the
-  `useContinuousCorners` hook and `ContinuousControls` (mounted once in
-  `providers.tsx`, owns the button selector list), and `geometry.ts` holds the
-  superellipse corner, capsule-end, and sliver-clip math. The global
-  `corner-shape` rule and its circle/pill opt-out list live in
-  `src/app/styles/tokens.css`.
+- `src/app/styles/tokens.css` — design tokens, the global continuous-corner
+  `corner-shape` rule, and its circle/pill opt-out list.
 - `src/components/ui/sortable-list/` — `index.tsx` holds long-press activation,
   keyboard reordering, and the hook surface; `drag.ts` the pointer drag, list
   reflow, and edge auto-scroll; `preview.ts` the lifted drag copy.
@@ -287,7 +295,7 @@ moved, renamed, or takes on a new responsibility.
   only.
 - `src/app/styles/` — the rules, split by area (`tokens`, `app-shell`, `budget`,
   `navigation-detail`, `sheets-and-forms`, `transactions`, `income`, `organize`,
-  `settings`, `sign-in`, `assistant`, `assistant-ship`, `hold-menu`,
+  `settings`, `sign-in`, `assistant`, `assistant-ship`, `hold-menu`, `holiday/`,
   `currency-calculator`, `responsive-motion`). **The import order in
   `globals.css` is the cascade order.** Later files intentionally override
   earlier ones, so never reorder the imports, and add a new area file at the
